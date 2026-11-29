@@ -688,6 +688,210 @@ Before generating the final image, carefully and thoroughly examine the supplied
 
 export const STORE_PROMPTS: PromptItem[] = [
   {
+    id: 'goodbye-2026-welcome-2027-cinematic-golden-hour-ai-portrait-prompt',
+    title: 'Goodbye 2026, Welcome 2027 – Cinematic Golden Hour AI Portrait Prompt',
+    category: 'Boys',
+    description: `# Goodbye 2026, Welcome 2027 – Golden Hour AI Portrait Guide
+
+Create an ultra-realistic 8K golden-hour sunset farewell portrait featuring curly hair, a light beige rolled-sleeve shirt, distant mountains, and creative **"365/365 GOOD BYE 2026 / A NEW BEGINNING 7"** typography in ChatGPT (GPT-4o) or Google Gemini.
+
+## How to Generate
+1. Upload a clear photo of your face so your natural facial features and facial hair match accurately.
+2. Click **Copy Full Prompt** above, paste it into ChatGPT or Google Gemini with your photo, and generate in a vertical **3:4** aspect ratio.
+
+## Key Highlights & SEO Tags
+- **Golden Hour Sunset Glow:** Warm backlit sunset rays over mountain silhouettes and wild grasses.
+- **Editorial Farewell Typography:** Clean "365/365 GOOD BYE 2026", "A NEW BEGINNING", and "7" layout with room in the upper sky.
+- **Keywords:** Goodbye 2026 Welcome 2027 AI photo prompt, 365/365 Goodbye 2026 prompt, New Year 2027 sunset boy portrait, golden hour AI prompt.`,
+    prompt: `Create an ultra-realistic, cinematic golden-hour portrait of a young man standing in a peaceful natural landscape, captured in a side-profile view. He has naturally curly, slightly messy dark hair and wears a relaxed, thoughtful expression with his head gently lowered. His right hand is raised near his nose and forehead in a quiet, introspective gesture.
+He is dressed in a loose-fitting, light beige casual button-up shirt with the sleeves rolled up to the elbows, paired with dark black trousers and a simple black smartwatch on his wrist. Maintain natural clothing folds and realistic fabric textures.
+Environment and Background:
+The setting is an open countryside landscape during sunset. A beautiful glowing golden sun appears in the upper-right background, casting warm orange and golden light across the scene. Soft, layered mountain silhouettes stretch across the distant horizon, surrounded by gentle atmospheric haze. Natural grasses and small wild plants fill the foreground, with a leafy bush partially visible along the right edge.
+Typography and Text Layout:
+At the top center of the composition, include elegant black typography arranged creatively:
+- Small heading: "365/365 GOOD BYE"
+- Large, bold, distressed black numerals: "2026", with the final digit positioned slightly above and to the right.
+- Smaller subtitle: "A NEW BEGINNING"
+- Two small emojis underneath: 🥺💔
+- A separate large black "7" positioned below and slightly to the right, representing the transition into 2027.
+Keep the typography balanced, clean, and clearly readable without covering the subject.
+Photography and Composition:
+Position the young man slightly left of center, occupying the lower half of the frame. Preserve generous negative space in the upper portion for the typography. Use a vertical 3:4 portrait composition, realistic skin texture, natural golden-hour backlighting, subtle atmospheric depth, soft shadows, and beautifully blurred background details.
+Shot with an 85mm portrait lens, f/2.8 aperture, ISO 100, and 1/500s shutter speed. Premium editorial photography, cinematic color grading, warm sunset tones, natural lighting, highly detailed environmental textures, photorealistic quality, and a peaceful, nostalgic farewell atmosphere.
+
+${STRICT_IDENTITY_PROMPT_SUFFIX}`,
+    imageUrl: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiCa5sbqOiYPR_6VDMfkg-IPXs6cO2tj4WJYghOABCeedaZ9YFjX_g09ZXwTR8Akmywq2n5MKk8ntf2IUb_Uc_kI7vZcezYliZZ-s13MTJYA7bZ2n93D9mVWY6Q_vfCzSdH7YhUKzgOVXW9fdyED0IjEdxiP8jQXRf0Ma23zHTzQVvqXAwcKOUWxieMKXAQ/s1600/image.png',
+    tags: [
+      'Boys',
+      'Goodbye 2026',
+      'Welcome 2027',
+      '2027',
+      'Golden Hour',
+      'Sunset',
+      'Emotional',
+      'Trending',
+      'ChatGPT',
+      'Gemini',
+    ],
+    isPinned: true,
+    isTemplate: false,
+    likesCount: 385,
+    viewsCount: 1320,
+    copyCount: 640,
+    aspectRatio: '3:4',
+    model: 'ChatGPT / Gemini',
+    createdAt: '2026-11-29T08:09:00.000Z',
+  },
+  {
+    id: 'new-years-eve-rooftop-photoshoot-with-fireworks-ai-photo-prompt',
+    title: "New Year's Eve Rooftop Photoshoot with Fireworks | AI Photo Prompt",
+    category: 'Boys',
+    description: `# New Year's Eve Rooftop Photoshoot with Fireworks – AI Guide
+
+Create a polished, cinematic nighttime portrait standing on a luxury high-rise rooftop overlooking a glowing city skyline illuminated by golden and deep-red midnight fireworks using ChatGPT (GPT-4o) or Google Gemini.
+
+## How to Generate
+1. Upload a clear, front-facing reference photo so your natural face, skin tone, hairstyle, and facial hair are preserved without alterations.
+2. Copy the full prompt above and generate with your photo in a vertical **4:5** portrait aspect ratio.
+
+## Key Highlights & SEO Tags
+- **Sophisticated Overcoat Outfit:** Long black overcoat over a crisp white turtleneck sweater and dark trousers.
+- **Midnight Skyline & Fireworks:** Vibrant gold and crimson fireworks lighting up the dark sky above city skyscrapers.
+- **Keywords:** New Year's Eve rooftop photoshoot prompt, New Year fireworks boy AI prompt, black overcoat turtleneck AI portrait, 2027 New Year ChatGPT Gemini prompt.`,
+    prompt: `Create an exceptionally realistic, high-end cinematic nighttime portrait using the uploaded face-reference photograph as the primary guide for the person's facial appearance.
+
+**Subject & Appearance:**
+Feature the same individual from the provided reference photo, preserving their natural facial structure, recognizable identity, original skin tone, hairstyle, and visible facial hair without unnecessary alterations. The person stands confidently in the center of a modern rooftop terrace, facing the camera directly with a genuine, friendly smile.
+
+**Outfit & Pose:**
+Dress the subject in a sophisticated, long black overcoat layered over a clean, bright white turtleneck sweater, paired with dark trousers. Both hands rest naturally inside the coat pockets. Maintain a relaxed, elegant standing posture with realistic body proportions and natural clothing folds.
+
+**Background & Environment:**
+Set the scene on a luxurious high-rise rooftop overlooking a beautifully illuminated metropolitan skyline at midnight. A modern metal-and-glass safety railing runs horizontally behind the subject. Tall commercial buildings with glowing windows, scattered city lights, and architectural details create a realistic urban atmosphere.
+
+Above the skyline, enormous golden and deep-red fireworks explode across the dark night sky. Multiple overlapping firework displays create brilliant radial patterns, sparkling trails, and subtle clouds of illuminated smoke. The fireworks should dominate the upper background while remaining clearly visible around the subject.
+
+**Lighting & Atmosphere:**
+Use the fireworks as a natural environmental light source, producing warm golden and subtle reddish highlights along one side of the subject's face and coat. Balance this with soft frontal illumination so the face remains clearly visible. Maintain rich black shadows, realistic skin tones, luminous city lights, and a dramatic contrast between the dark sky and brilliant fireworks.
+
+**Camera & Photography:**
+Capture a polished full-length portrait from a natural eye-level camera angle. Position the subject centrally, keeping the entire outfit and natural body proportions visible. Maintain a balanced distance between the camera and subject without artificially enlarging the face or body.
+
+Use professional DSLR photography aesthetics, an 85mm portrait lens, realistic depth of field, crisp subject details, cinematic night color grading, controlled highlights, and naturally blended environmental lighting.
+
+**Final Quality Requirements:**
+Photorealistic editorial photography, ultra-detailed textures, realistic facial features, natural anatomy, premium cinematic atmosphere, deep blacks, vibrant gold and red fireworks, and beautifully illuminated urban architecture.
+
+Vertical 4:5 portrait composition. No captions, no dates, no numbers, no typography, no logos, and no watermarks. The final image must look like an authentic professional New Year's Eve rooftop photograph.
+
+${STRICT_IDENTITY_PROMPT_SUFFIX}`,
+    imageUrl: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi5sog_XjnxBvon3Fy0A2QtHorpjXQiRbLp_7pdcQEWEC00gfy5eVln18WhSIUPOm2OR_oRJ2B5qKlSjcMIZimYfeezreBwiPEtME2QLGDxKZu0NPzdLD1Jr1eQoSAVnJI-Ii8mStnJZg0cdLflvLS67I5U-SqqoZGWRjLEbBpTsE5f6VdQQYvr1N4DRbA2/s1600/image.png',
+    tags: [
+      'Boys',
+      'New Year',
+      '2027',
+      'Fireworks',
+      'Rooftop',
+      'Luxury Fashion',
+      'Emotional',
+      'Trending',
+      'ChatGPT',
+      'Gemini',
+    ],
+    isPinned: true,
+    isTemplate: false,
+    likesCount: 364,
+    viewsCount: 1210,
+    copyCount: 590,
+    aspectRatio: '4:5',
+    model: 'ChatGPT / Gemini',
+    createdAt: '2026-11-29T08:08:00.000Z',
+  },
+  {
+    id: 'new-year-2027-rooftop-party-photo-prompt-with-city-fireworks',
+    title: 'New Year 2027 Rooftop Party Photo Prompt with City Fireworks',
+    category: 'Boys',
+    description: `# New Year 2027 Rooftop Party Photo Prompt Guide
+
+Create a vibrant cinematic nighttime New Year 2027 celebration portrait sitting on a modern Mumbai rooftop terrace with city skyscrapers, golden-blue fireworks, and glowing **"HAPPY NEW YEAR 2027"** and **"WELCOME 2027"** neon signs in ChatGPT (GPT-4o) or Google Gemini.
+
+## How to Generate
+1. Upload a sharp personal face-reference photo so your natural facial identity, skin tone, and facial hair are accurately maintained.
+2. Copy the full prompt above and generate alongside your photo in a vertical **3:4** portrait aspect ratio.
+
+## Key Highlights & SEO Tags
+- **Urban Biker Jacket Styling:** Black glossy leather biker jacket, dark tee, fitted black jeans, silver chain, and wristwatch.
+- **Neon Typography & Mumbai Skyline:** Luminous pink, cyan, and gold "HAPPY NEW YEAR 2027" & "WELCOME 2027" signs with midnight fireworks.
+- **Keywords:** New Year 2027 rooftop party photo prompt, Welcome 2027 Mumbai rooftop AI prompt, Happy New Year 2027 boys photo editing.`,
+    prompt: `Create a highly realistic cinematic New Year celebration portrait using the uploaded reference photograph to preserve the person's original facial identity, natural skin tone, facial structure, and hairstyle.
+
+**Subject and Pose:**
+
+Show the same young man sitting alone on the edge of a modern rooftop terrace in Mumbai at night. Position him slightly to the right of the frame, sitting naturally on a wide concrete ledge with a relaxed posture. His legs extend downward, with one hand holding a transparent glass filled with a chilled sparkling beverage. His other hand rests casually near his thigh. He looks thoughtfully toward the left side of the frame with a calm, confident expression.
+
+**Clothing and Accessories:**
+
+Dress him in a stylish black leather biker jacket with realistic glossy leather textures and metallic zipper details. Underneath, he wears a dark graphic T-shirt, paired with fitted black jeans and casual dark sneakers. Add a simple silver chain necklace and a wristwatch for a modern urban appearance.
+
+**Background and Setting:**
+
+Create a spectacular nighttime rooftop party overlooking the illuminated skyline of Mumbai. Fill the distant background with tall modern skyscrapers, glowing office windows, colorful city lights, and a lively celebration atmosphere. A transparent glass rooftop railing with dark metal framing runs diagonally through the foreground.
+
+Include several softly blurred party guests in the lower background, creating the feeling of a sophisticated New Year's Eve gathering without distracting from the main subject.
+
+**Fireworks and Typography:**
+
+The upper night sky features multiple spectacular fireworks in golden, blue, and vibrant red colors, with realistic sparkling trails and subtle illuminated smoke.
+
+Add two separate glowing neon text arrangements in the background:
+
+On the upper-left side:
+"HAPPY
+NEW YEAR
+2027"
+
+On the upper-right side:
+"WELCOME
+2027"
+
+Use elegant neon lettering with warm pink, golden, cyan, and electric blue illumination. Make the text clearly readable and naturally integrated into the nighttime city atmosphere.
+
+**Lighting and Color Grading:**
+
+Use a cinematic combination of deep purple, electric cyan, magenta, and subtle blue lighting. Allow the neon signs and surrounding party lights to create natural colored reflections on the subject's leather jacket, face, and nearby surfaces. Maintain realistic skin tones while giving the overall photograph a sophisticated nightlife aesthetic.
+
+**Camera and Composition:**
+
+Capture the scene as a vertical 3:4 portrait using a professional 35mm camera lens. Keep the subject's seated position, body proportions, and placement consistent with the reference composition. Use a shallow depth of field, realistic background bokeh, crisp facial details, balanced exposure, and natural perspective.
+
+Premium DSLR photography, photorealistic textures, cinematic nighttime atmosphere, realistic fireworks, professional urban portrait photography, high detail, and beautifully balanced neon illumination.
+
+No additional captions, unwanted text, logos, watermarks, or artificial facial alterations.
+
+${STRICT_IDENTITY_PROMPT_SUFFIX}`,
+    imageUrl: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh6_cKBltS9ii_jO4KwhCqKtA0A4p4sp_IjYprrPJ1BBcFbauwFV5ZKUH7233AQPDm48T7Tl0V9_VuF8p7JEU0mW94c1bmihEZpCzcFVekDkRN_3sS6_BGy50auCAuloP7IYkCnydi7gTwd6e0knP_e3lFluwiON1DtTQQ4v6qoitx-b9WapXnd0wyuv6GV/s1600/image.png',
+    tags: [
+      'Boys',
+      'New Year',
+      '2027',
+      'Welcome 2027',
+      'Rooftop Party',
+      'Fireworks',
+      'Mumbai',
+      'Trending',
+      'ChatGPT',
+      'Gemini',
+    ],
+    isPinned: true,
+    isTemplate: false,
+    likesCount: 352,
+    viewsCount: 1180,
+    copyCount: 575,
+    aspectRatio: '3:4',
+    model: 'ChatGPT / Gemini',
+    createdAt: '2026-11-29T08:07:00.000Z',
+  },
+  {
     id: 'moving-into-2027-memories-breakup-poster-prompt',
     title: 'Moving Into 2027 With Your Memories – Cinematic Breakup Poster AI Photo Prompt',
     category: 'Boys',
