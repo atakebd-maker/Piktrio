@@ -19,14 +19,20 @@ const PROMPTS_COLLECTION = 'prompts';
 const CATEGORIES_COLLECTION = 'categories';
 
 /**
- * Ensures strictly the 5 requested categories are available in Firestore
+ * Ensures active categories are available in Firestore without redundant writes on every boot
  */
 export async function seedCategoriesIfEmpty(): Promise<void> {
   try {
+    try {
+      if (sessionStorage.getItem('piktrio_cats_seeded_v2')) return;
+    } catch {
+      // ignore storage errors
+    }
+
     const categoriesRef = collection(db, CATEGORIES_COLLECTION);
     const existingCategories = await getDocs(categoriesRef);
+    const existingIds = new Set(existingCategories.docs.map((d) => d.id));
 
-    // Delete any old categories like templates, anime, cinematic, etc.
     const validIds = new Set(PROMPTPIN_CATEGORIES.map((c) => c.id));
     for (const d of existingCategories.docs) {
       if (!validIds.has(d.id)) {
@@ -34,9 +40,16 @@ export async function seedCategoriesIfEmpty(): Promise<void> {
       }
     }
 
-    // Ensure the 5 active categories exist
     for (const cat of PROMPTPIN_CATEGORIES) {
-      await setDoc(doc(db, CATEGORIES_COLLECTION, cat.id), cat);
+      if (!existingIds.has(cat.id)) {
+        await setDoc(doc(db, CATEGORIES_COLLECTION, cat.id), cat);
+      }
+    }
+
+    try {
+      sessionStorage.setItem('piktrio_cats_seeded_v2', '1');
+    } catch {
+      // ignore storage errors
     }
   } catch (err) {
     console.warn('Categories init notice:', err);
@@ -44,10 +57,16 @@ export async function seedCategoriesIfEmpty(): Promise<void> {
 }
 
 /**
- * Seeds STORE_PROMPTS into Firestore if they don't exist yet
+ * Seeds missing STORE_PROMPTS into Firestore once per session
  */
 export async function seedPromptsIfEmpty(): Promise<void> {
   try {
+    try {
+      if (sessionStorage.getItem('piktrio_prompts_seeded_v2')) return;
+    } catch {
+      // ignore storage errors
+    }
+
     const promptsRef = collection(db, PROMPTS_COLLECTION);
     const existing = await getDocs(promptsRef);
     const existingMap = new Map(existing.docs.map((d) => [d.id, d.data() as PromptItem]));
@@ -68,6 +87,12 @@ export async function seedPromptsIfEmpty(): Promise<void> {
           tags: prompt.tags || [],
         });
       }
+    }
+
+    try {
+      sessionStorage.setItem('piktrio_prompts_seeded_v2', '1');
+    } catch {
+      // ignore storage errors
     }
   } catch (err) {
     console.warn('Prompts seeding notice:', err);

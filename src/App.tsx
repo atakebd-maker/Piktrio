@@ -29,15 +29,6 @@ const InfoModal = lazy(() =>
 );
 import { PROMPTPIN_CATEGORIES, STORE_PROMPTS, COLLECTIONS_LIST, HIDDEN_PROMPT_IDS, ensureIdentityPromptSuffix, promptMatchesCategory } from './data/initialPrompts';
 import { BLOG_POSTS } from './data/blogs';
-import {
-  subscribeToPrompts,
-  subscribeToCategories,
-  recordPromptCopy,
-  recordPromptView,
-  seedCategoriesIfEmpty,
-  seedPromptsIfEmpty,
-} from './services/promptService';
-import { testConnection } from './services/firebase';
 import { CheckCircle2, SearchX, Sparkles, Layers, BookOpen, ArrowRight } from 'lucide-react';
 
 const ITEMS_PER_PAGE = 8; // Optimal for 2-column mobile and 4-column desktop layout
@@ -101,12 +92,8 @@ export default function App() {
     }, 2800);
   };
 
-  // Connect to Firestore & subscribe to prompts in real-time
+  // Sync URL route immediately and connect to Firestore asynchronously after initial render
   useEffect(() => {
-    testConnection();
-    seedCategoriesIfEmpty();
-    seedPromptsIfEmpty();
-
     const syncRouteFromLocation = (items: PromptItem[]) => {
       const searchParams = new URLSearchParams(window.location.search);
       const promptParam = searchParams.get('prompt') || searchParams.get('p');
@@ -195,45 +182,8 @@ export default function App() {
       }
     };
 
-    const unsubPrompts = subscribeToPrompts(
-      (items) => {
-        const map = new Map<string, PromptItem>();
-        STORE_PROMPTS.forEach((p) => map.set(p.id, p));
-        items.forEach((p) => {
-          if (HIDDEN_PROMPT_IDS.has(p.id)) return;
-          const local = map.get(p.id);
-          const merged = local
-            ? {
-                ...p,
-                ...local,
-                likesCount: Math.max(p.likesCount || 0, local.likesCount || 0),
-                viewsCount: Math.max(p.viewsCount || 0, local.viewsCount || 0),
-                copyCount: Math.max(p.copyCount || 0, local.copyCount || 0),
-              }
-            : { ...p };
-          merged.prompt = ensureIdentityPromptSuffix(merged.prompt);
-          map.set(p.id, merged);
-        });
-        const activeItems = Array.from(map.values());
-        setPrompts(activeItems);
-        setIsLoading(false);
-        syncRouteFromLocation(activeItems);
-      },
-      (err) => {
-        console.warn('Firestore subscription notice (using local fallback):', err.message);
-        setPrompts(STORE_PROMPTS);
-        setIsLoading(false);
-        syncRouteFromLocation(STORE_PROMPTS);
-      }
-    );
-
-    const unsubCategories = subscribeToCategories((cats) => {
-      // Strictly preserve PROMPTPIN_CATEGORIES (all categories backed by actual posts, never empty)
-      const merged = PROMPTPIN_CATEGORIES.map(
-        (base) => cats.find((c) => c.id.toLowerCase() === base.id.toLowerCase()) || base
-      );
-      setCategories(merged.length > 0 ? merged : PROMPTPIN_CATEGORIES);
-    });
+    // Immediately match URL route with bundled STORE_PROMPTS before Firestore finishes loading
+    syncRouteFromLocation(STORE_PROMPTS);
 
     const handleLocationChange = () => {
       setPrompts((current) => {
@@ -245,9 +195,72 @@ export default function App() {
     window.addEventListener('popstate', handleLocationChange);
     window.addEventListener('hashchange', handleLocationChange);
 
+    let cancelled = false;
+    let unsubPrompts: (() => void) | null = null;
+    let unsubCategories: (() => void) | null = null;
+
+    Promise.all([
+      import('./services/firebase'),
+      import('./services/promptService'),
+    ])
+      .then(([{ testConnection }, promptService]) => {
+        if (cancelled) return;
+
+        testConnection().then((online) => {
+          if (cancelled || !online) return;
+          promptService.seedCategoriesIfEmpty();
+          promptService.seedPromptsIfEmpty();
+        });
+
+        unsubPrompts = promptService.subscribeToPrompts(
+          (items) => {
+            if (cancelled) return;
+            const map = new Map<string, PromptItem>();
+            STORE_PROMPTS.forEach((p) => map.set(p.id, p));
+            items.forEach((p) => {
+              if (HIDDEN_PROMPT_IDS.has(p.id)) return;
+              const local = map.get(p.id);
+              const merged = local
+                ? {
+                    ...p,
+                    ...local,
+                    likesCount: Math.max(p.likesCount || 0, local.likesCount || 0),
+                    viewsCount: Math.max(p.viewsCount || 0, local.viewsCount || 0),
+                    copyCount: Math.max(p.copyCount || 0, local.copyCount || 0),
+                  }
+                : { ...p };
+              merged.prompt = ensureIdentityPromptSuffix(merged.prompt);
+              map.set(p.id, merged);
+            });
+            const activeItems = Array.from(map.values());
+            setPrompts(activeItems);
+            setIsLoading(false);
+            syncRouteFromLocation(activeItems);
+          },
+          (err) => {
+            console.warn('Firestore subscription notice (using local fallback):', err.message);
+            setPrompts(STORE_PROMPTS);
+            setIsLoading(false);
+            syncRouteFromLocation(STORE_PROMPTS);
+          }
+        );
+
+        unsubCategories = promptService.subscribeToCategories((cats) => {
+          if (cancelled) return;
+          const merged = PROMPTPIN_CATEGORIES.map(
+            (base) => cats.find((c) => c.id.toLowerCase() === base.id.toLowerCase()) || base
+          );
+          setCategories(merged.length > 0 ? merged : PROMPTPIN_CATEGORIES);
+        });
+      })
+      .catch((err) => {
+        console.warn('Firebase lazy init notice (operating with bundled prompts):', err);
+      });
+
     return () => {
-      unsubPrompts();
-      unsubCategories();
+      cancelled = true;
+      unsubPrompts?.();
+      unsubCategories?.();
       window.removeEventListener('popstate', handleLocationChange);
       window.removeEventListener('hashchange', handleLocationChange);
     };
@@ -369,7 +382,9 @@ export default function App() {
     const newUrl = `/prompt/${encodeURIComponent(prompt.id)}`;
     window.history.pushState({ promptId: prompt.id }, '', newUrl);
     document.title = `${prompt.title} – Piktrio`;
-    recordPromptView(prompt.id);
+    import('./services/promptService')
+      .then((m) => m.recordPromptView(prompt.id))
+      .catch(() => {});
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -447,7 +462,9 @@ export default function App() {
 
   // Copy prompt action
   const handleCopyPrompt = (_promptText: string, promptId: string) => {
-    recordPromptCopy(promptId);
+    import('./services/promptService')
+      .then((m) => m.recordPromptCopy(promptId))
+      .catch(() => {});
     showToast('Prompt Copied Successfully!');
   };
 

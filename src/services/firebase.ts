@@ -1,25 +1,23 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { initializeFirestore, doc, getDocFromServer } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 // Initialize Firebase App
 export const app = initializeApp(firebaseConfig);
 
 // CRITICAL: Must pass database ID as per Firebase skill guidelines.
-// Using experimentalForceLongPolling eliminates WebSocket handshake drops in sandboxed iframe environments.
+// experimentalAutoDetectLongPolling uses fast WebChannel by default and falls back cleanly behind proxies/iframes.
 export const db = initializeFirestore(
   app,
   {
-    experimentalForceLongPolling: true,
+    experimentalAutoDetectLongPolling: true,
   },
   firebaseConfig.firestoreDatabaseId
 );
 
-// Auth & Storage
+// Auth
 export const auth = getAuth(app);
-export const storage = getStorage(app);
 
 // Error Handling conforming strictly to Firebase Skill
 export enum OperationType {
@@ -77,8 +75,6 @@ export function handleFirestoreError(
 // Connection test on boot as mandated by the skill
 export async function testConnection(): Promise<boolean> {
   try {
-    // Brief grace period for long-polling channel setup before querying server
-    await new Promise((resolve) => setTimeout(resolve, 600));
     await getDocFromServer(doc(db, 'test', 'connection'));
     return true;
   } catch (error) {
@@ -86,7 +82,6 @@ export async function testConnection(): Promise<boolean> {
       console.warn('Firebase connection note: running in offline/cache mode.');
       return false;
     }
-    // Expected to succeed or throw not-found, meaning online
-    return true;
+    return false;
   }
 }

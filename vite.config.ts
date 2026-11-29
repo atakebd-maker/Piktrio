@@ -11,35 +11,6 @@ export default defineConfig(() => {
         '@': path.resolve(import.meta.dirname, '.'),
       },
     },
-    build: {
-      rollupOptions: {
-        output: {
-          manualChunks(id: string) {
-            if (id.includes('node_modules')) {
-              if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/scheduler/')) {
-                return 'react-vendor';
-              }
-              if (id.includes('/firebase/') || id.includes('/@firebase/')) {
-                return 'firebase';
-              }
-              if (id.includes('/lucide-react/') || id.includes('/motion/') || id.includes('/framer-motion/')) {
-                return 'ui-libs';
-              }
-              if (
-                id.includes('/react-markdown/') ||
-                id.includes('/remark-') ||
-                id.includes('/unified/') ||
-                id.includes('/mdast-') ||
-                id.includes('/micromark')
-              ) {
-                return 'markdown';
-              }
-            }
-            return undefined;
-          },
-        },
-      },
-    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
