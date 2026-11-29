@@ -273,42 +273,44 @@ ${JSON.stringify(jsonLd, null, 2)}
 ${JSON.stringify(faqJsonLd, null, 2)}
     </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-600 selection:text-white font-sans min-h-screen">
+  <body class="bg-[#fafafa] text-zinc-950 antialiased selection:bg-blue-600 selection:text-white font-sans min-h-screen" style="margin: 0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background: #fafafa; color: #09090b;">
     <div id="root">
       <!-- Pre-rendered Static Semantic Content for Googlebot Crawler & Instant SEO Indexing -->
-      <header style="padding: 1.25rem; border-bottom: 1px solid #e2e8f0; background: #ffffff;">
-        <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
-          <a href="/" style="font-size: 1.5rem; font-weight: 800; color: #0a0a0a; text-decoration: none;">Piktrio</a>
-          <nav>
-            <a href="/" style="margin-right: 1rem; color: #475569; text-decoration: none; font-weight: 600;">Home</a>
-            <a href="/?category=boys" style="margin-right: 1rem; color: #475569; text-decoration: none; font-weight: 600;">Boys Prompts</a>
+      <header style="padding: 1rem 1.25rem; border-bottom: 1px solid #e4e4e7; background: #ffffff;">
+        <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+          <a href="/" style="display: inline-flex; align-items: center; text-decoration: none;">
+            <img src="/assets/aistudio/1000050956-removebg-preview_1d3a3740.png" alt="Piktrio" style="height: 44px; width: auto; object-fit: contain;" />
+          </a>
+          <nav style="display: flex; align-items: center; gap: 1rem; font-size: 0.875rem;">
+            <a href="/" style="color: #3f3f46; text-decoration: none; font-weight: 600;">Home</a>
+            <a href="/?category=boys" style="color: #3f3f46; text-decoration: none; font-weight: 600;">Boys Prompts</a>
             <a href="/blog" style="color: #2563eb; text-decoration: none; font-weight: 700;">Blog</a>
           </nav>
         </div>
       </header>
 
-      <main style="max-width: 1100px; margin: 2rem auto; padding: 0 1rem;">
-        <article style="background: #ffffff; border-radius: 1.5rem; border: 1px solid #e2e8f0; padding: 2rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);">
-          <span style="display: inline-block; padding: 0.35rem 0.85rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 700; background: #eff6ff; color: #1d4ed8; margin-bottom: 0.75rem;">
+      <main style="max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem;">
+        <article style="background: #ffffff; border-radius: 1.5rem; border: 1px solid #e4e4e7; padding: 1.5rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);">
+          <span style="display: inline-block; padding: 0.3rem 0.8rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; background: #18181b; color: #ffffff; margin-bottom: 0.75rem;">
             ${escapeXml(p.category)} &bull; ${escapeXml(modelLabel)}
           </span>
-          <h1 style="font-size: 2rem; font-weight: 800; color: #0f172a; line-height: 1.3; margin: 0 0 1.5rem 0;">
+          <h1 style="font-size: 1.5rem; font-weight: 800; color: #09090b; line-height: 1.3; margin: 0 0 1.25rem 0;">
             ${escapeXml(p.title)}
           </h1>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; align-items: start;">
-            <div style="text-align: center; background: #f8fafc; padding: 1rem; border-radius: 1rem; border: 1px solid #e2e8f0;">
-              <img src="${escapeXml(absoluteImageUrl)}" alt="${escapeXml(p.title)}" style="max-width: 100%; height: auto; border-radius: 0.75rem; max-height: 600px; object-fit: contain;" />
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; align-items: start;">
+            <div style="text-align: center; background: #fafafa; padding: 1rem; border-radius: 1rem; border: 1px solid #e4e4e7;">
+              <img src="${escapeXml(absoluteImageUrl)}" alt="${escapeXml(p.title)}" style="max-width: 100%; height: auto; border-radius: 0.75rem; max-height: 560px; object-fit: contain;" />
             </div>
 
             <div>
-              <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-top: 0;">English AI Generation Prompt</h2>
-              <pre style="background: #0f172a; color: #f8fafc; padding: 1.25rem; border-radius: 1rem; font-family: monospace; font-size: 0.85rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word;">${escapeXml(p.prompt)}</pre>
+              <h2 style="font-size: 1.05rem; font-weight: 700; color: #18181b; margin-top: 0;">English AI Generation Prompt</h2>
+              <pre style="background: #0d1326; color: #f8fafc; padding: 1.15rem; border-radius: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word;">${escapeXml(p.prompt)}</pre>
             </div>
           </div>
 
-          <section style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0;">
-            <h2 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 0 0 1rem 0;">Frequently Asked Questions</h2>
+          <section style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e4e4e7;">
+            <h2 style="font-size: 1.15rem; font-weight: 800; color: #09090b; margin: 0 0 1rem 0;">Frequently Asked Questions</h2>
 ${faqHtml}
           </section>
         </article>
@@ -336,15 +338,36 @@ const blogIndexHtml = `<!doctype html>
     <title>AI Photo Editing Blog &amp; Step-by-Step Prompt Guides – Piktrio</title>
     <meta name="description" content="Read complete step-by-step AI photo editing guides, viral ChatGPT &amp; Google Gemini prompt collections, and expert portrait creation tutorials on Piktrio Blog." />
     <link rel="canonical" href="${siteUrl}/blog" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/image_bad50ca2.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
   </head>
-  <body class="bg-[#fafafa] text-zinc-950 font-sans min-h-screen">
+  <body class="bg-[#fafafa] text-zinc-950 font-sans min-h-screen" style="margin: 0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background: #fafafa; color: #09090b;">
     <div id="root">
-      <main style="max-width: 1000px; margin: 2rem auto; padding: 1rem;">
-        <h1>AI Photo Editing Blog &amp; Step-by-Step Prompt Guides</h1>
+      <header style="padding: 1rem 1.25rem; border-bottom: 1px solid #e4e4e7; background: #ffffff;">
+        <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+          <a href="/" style="display: inline-flex; align-items: center; text-decoration: none;">
+            <img src="/assets/aistudio/1000050956-removebg-preview_1d3a3740.png" alt="Piktrio" style="height: 44px; width: auto; object-fit: contain;" />
+          </a>
+          <nav style="display: flex; align-items: center; gap: 1rem; font-size: 0.875rem;">
+            <a href="/" style="color: #3f3f46; text-decoration: none; font-weight: 600;">Home</a>
+            <a href="/blog" style="color: #2563eb; text-decoration: none; font-weight: 700;">Blog</a>
+          </nav>
+        </div>
+      </header>
+      <main style="max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem;">
+        <div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 1.5rem; padding: 1.5rem; margin-bottom: 1.5rem; text-align: center;">
+          <h1 style="font-size: 1.5rem; font-weight: 800; color: #09090b; margin: 0;">AI Photo Editing Blog &amp; Step-by-Step Prompt Guides</h1>
+        </div>
         ${BLOG_POSTS.map(
-          (b) => `<article style="margin-bottom: 1.5rem; padding: 1.25rem; background: #fff; border: 1px solid #e5e5e5; border-radius: 1rem;">
-            <h2><a href="/blog/${escapeXml(b.slug)}">${escapeXml(b.title)}</a></h2>
-            <p>${escapeXml(b.excerpt)}</p>
+          (b) => `<article style="margin-bottom: 1.25rem; padding: 1.25rem; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 1.25rem;">
+            <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0 0 0.5rem 0; line-height: 1.4;">
+              <a href="/blog/${escapeXml(b.slug)}" style="color: #09090b; text-decoration: none;">${escapeXml(b.title)}</a>
+            </h2>
+            <p style="font-size: 0.9rem; color: #52525b; margin: 0 0 0.75rem 0; line-height: 1.5;">${escapeXml(b.excerpt)}</p>
+            <a href="/blog/${escapeXml(b.slug)}" style="display: inline-block; font-size: 0.85rem; font-weight: 700; color: #2563eb; text-decoration: none;">Read Full Guide &rarr;</a>
           </article>`
         ).join('\n')}
       </main>
@@ -406,6 +429,11 @@ BLOG_POSTS.forEach((b) => {
     <meta property="og:description" content="${escapeXml(b.metaDescription)}" />
     <meta property="og:image" content="${escapeXml(resolveImageUrl(b.coverImageUrl))}" />
     <link rel="canonical" href="${escapeXml(blogCanonicalUrl)}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/image_bad50ca2.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
     <script type="application/ld+json">
 ${JSON.stringify(blogJsonLd, null, 2)}
     </script>
@@ -413,17 +441,30 @@ ${JSON.stringify(blogJsonLd, null, 2)}
 ${JSON.stringify(blogFaqJsonLd, null, 2)}
     </script>
   </head>
-  <body class="bg-[#fafafa] text-zinc-950 font-sans min-h-screen">
+  <body class="bg-[#fafafa] text-zinc-950 font-sans min-h-screen" style="margin: 0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background: #fafafa; color: #09090b;">
     <div id="root">
-      <article style="max-width: 960px; margin: 2rem auto; padding: 1.5rem; background: #fff; border-radius: 1rem;">
-        <h1>${escapeXml(b.title)}</h1>
-        <p>${escapeXml(b.excerpt)}</p>
+      <header style="padding: 1rem 1.25rem; border-bottom: 1px solid #e4e4e7; background: #ffffff;">
+        <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+          <a href="/" style="display: inline-flex; align-items: center; text-decoration: none;">
+            <img src="/assets/aistudio/1000050956-removebg-preview_1d3a3740.png" alt="Piktrio" style="height: 44px; width: auto; object-fit: contain;" />
+          </a>
+          <nav style="display: flex; align-items: center; gap: 1rem; font-size: 0.875rem;">
+            <a href="/" style="color: #3f3f46; text-decoration: none; font-weight: 600;">Home</a>
+            <a href="/blog" style="color: #2563eb; text-decoration: none; font-weight: 700;">Blog</a>
+          </nav>
+        </div>
+      </header>
+      <article style="max-width: 960px; margin: 1.5rem auto; padding: 1.5rem; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 1.25rem;">
+        <h1 style="font-size: 1.5rem; font-weight: 800; color: #09090b; line-height: 1.35; margin: 0 0 0.75rem 0;">${escapeXml(b.title)}</h1>
+        <p style="font-size: 0.95rem; color: #52525b; line-height: 1.6; margin: 0 0 1.5rem 0;">${escapeXml(b.excerpt)}</p>
         ${matchedPrompts
           .map(
-            (p) => `<section style="margin-top: 2rem;">
-              <h2>${escapeXml(p.title)}</h2>
-              <img src="${escapeXml(resolveImageUrl(p.imageUrl))}" alt="${escapeXml(p.title)}" style="max-width: 100%; height: auto;" />
-              <pre style="white-space: pre-wrap;">${escapeXml(p.prompt)}</pre>
+            (p) => `<section style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #f4f4f5;">
+              <h2 style="font-size: 1.15rem; font-weight: 800; color: #09090b; margin: 0 0 1rem 0;">${escapeXml(p.title)}</h2>
+              <div style="background: #fafafa; border: 1px solid #e4e4e7; border-radius: 1rem; padding: 0.75rem; text-align: center; margin-bottom: 1rem;">
+                <img src="${escapeXml(resolveImageUrl(p.imageUrl))}" alt="${escapeXml(p.title)}" style="max-width: 100%; max-height: 460px; height: auto; object-fit: contain; border-radius: 0.75rem;" />
+              </div>
+              <pre style="white-space: pre-wrap; word-break: break-word; background: #0d1326; color: #f8fafc; padding: 1rem; border-radius: 0.875rem; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55;">${escapeXml(p.prompt)}</pre>
             </section>`
           )
           .join('\n')}

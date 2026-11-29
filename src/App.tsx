@@ -1,22 +1,32 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { Header } from './components/Header';
 import { MobileDrawer } from './components/MobileDrawer';
 import { HeroSearch } from './components/HeroSearch';
 import { CategoryBar } from './components/CategoryBar';
 import { FeaturedSlider } from './components/FeaturedSlider';
 import { PromptCard } from './components/PromptCard';
-import { PromptDetailPage } from './components/PromptDetailPage';
 import { Pagination } from './components/Pagination';
 import { Footer } from './components/Footer';
-import { InfoModal, ModalType } from './components/InfoModal';
+import type { ModalType } from './components/InfoModal';
 import { AdBanner } from './components/AdBanner';
 import { StickyBottomAd } from './components/StickyBottomAd';
 import { InterstitialAdModal } from './components/InterstitialAdModal';
 import { WelcomeSliderModal } from './components/WelcomeSliderModal';
 import { FAQSection } from './components/FAQSection';
-import { CollectionPage } from './components/CollectionPage';
-import { BlogPage } from './components/BlogPage';
 import { PromptItem, CategoryItem, CollectionInfo, BlogPost } from './types/prompt';
+
+const PromptDetailPage = lazy(() =>
+  import('./components/PromptDetailPage').then((m) => ({ default: m.PromptDetailPage }))
+);
+const BlogPage = lazy(() =>
+  import('./components/BlogPage').then((m) => ({ default: m.BlogPage }))
+);
+const CollectionPage = lazy(() =>
+  import('./components/CollectionPage').then((m) => ({ default: m.CollectionPage }))
+);
+const InfoModal = lazy(() =>
+  import('./components/InfoModal').then((m) => ({ default: m.InfoModal }))
+);
 import { PROMPTPIN_CATEGORIES, STORE_PROMPTS, COLLECTIONS_LIST, HIDDEN_PROMPT_IDS, ensureIdentityPromptSuffix, promptMatchesCategory } from './data/initialPrompts';
 import { BLOG_POSTS } from './data/blogs';
 import {
@@ -526,37 +536,61 @@ export default function App() {
         {/* CONDITIONAL RENDERING: Dedicated Prompt Details Page OR Blog Page OR Collection Page OR Home Gallery */}
         {selectedPrompt ? (
           /* DEDICATED PROMPT DETAILS PAGE (Opened upon clicking any image) */
-          <PromptDetailPage
-            key={selectedPrompt.id}
-            prompt={selectedPrompt}
-            onBack={handleBackToGallery}
-            onCopyPrompt={handleCopyPrompt}
-            onSelectPrompt={handleViewPrompt}
-            allPrompts={prompts}
-          />
+          <Suspense
+            fallback={
+              <div className="min-h-[60vh] flex items-center justify-center p-8">
+                <div className="w-8 h-8 rounded-full border-2 border-zinc-300 border-t-zinc-900 animate-spin" />
+              </div>
+            }
+          >
+            <PromptDetailPage
+              key={selectedPrompt.id}
+              prompt={selectedPrompt}
+              onBack={handleBackToGallery}
+              onCopyPrompt={handleCopyPrompt}
+              onSelectPrompt={handleViewPrompt}
+              allPrompts={prompts}
+            />
+          </Suspense>
         ) : isBlogView ? (
           /* DEDICATED SEO BLOG SECTION (/blog or /blog/:slug) */
-          <BlogPage
-            blogs={BLOG_POSTS}
-            selectedBlog={selectedBlog}
-            allPrompts={prompts}
-            onBackHome={handleBackFromBlog}
-            onSelectBlog={(blog) => navigateToBlog(blog)}
-            onSelectPrompt={handleViewPrompt}
-            onCopyPrompt={handleCopyPrompt}
-          />
+          <Suspense
+            fallback={
+              <div className="min-h-[60vh] flex items-center justify-center p-8">
+                <div className="w-8 h-8 rounded-full border-2 border-zinc-300 border-t-zinc-900 animate-spin" />
+              </div>
+            }
+          >
+            <BlogPage
+              blogs={BLOG_POSTS}
+              selectedBlog={selectedBlog}
+              allPrompts={prompts}
+              onBackHome={handleBackFromBlog}
+              onSelectBlog={(blog) => navigateToBlog(blog)}
+              onSelectPrompt={handleViewPrompt}
+              onCopyPrompt={handleCopyPrompt}
+            />
+          </Suspense>
         ) : selectedCollection ? (
           /* DEDICATED COLLECTION PAGE (Opened upon clicking any collection in Footer/Drawer/Header) */
-          <CollectionPage
-            key={selectedCollection.id}
-            collection={selectedCollection}
-            allPrompts={prompts}
-            allCollections={visibleCollections}
-            onBack={handleBackFromCollection}
-            onSelectPrompt={handleViewPrompt}
-            onCopyPrompt={handleCopyPrompt}
-            onSelectCollection={navigateToCollection}
-          />
+          <Suspense
+            fallback={
+              <div className="min-h-[60vh] flex items-center justify-center p-8">
+                <div className="w-8 h-8 rounded-full border-2 border-zinc-300 border-t-zinc-900 animate-spin" />
+              </div>
+            }
+          >
+            <CollectionPage
+              key={selectedCollection.id}
+              collection={selectedCollection}
+              allPrompts={prompts}
+              allCollections={visibleCollections}
+              onBack={handleBackFromCollection}
+              onSelectPrompt={handleViewPrompt}
+              onCopyPrompt={handleCopyPrompt}
+              onSelectCollection={navigateToCollection}
+            />
+          </Suspense>
         ) : (
           /* HOMEPAGE GALLERY VIEW (Matching Clean White & Blue) */
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
@@ -847,10 +881,14 @@ export default function App() {
 
 
       {/* 9. Informational & Legal Modal (About Us, Contact Us, Privacy, Terms) */}
-      <InfoModal
-        type={activeModal}
-        onClose={() => setActiveModal(null)}
-      />
+      {activeModal && (
+        <Suspense fallback={null}>
+          <InfoModal
+            type={activeModal}
+            onClose={() => setActiveModal(null)}
+          />
+        </Suspense>
+      )}
 
       {/* Opening Centered Popup with Newest Photos Slider & Natural Ads */}
       <WelcomeSliderModal

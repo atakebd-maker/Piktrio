@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "npx tsx scripts/generate-sitemap.ts && vite build",
+    "build": "npx tsx scripts/generate-sitemap.ts && vite build && npx tsx scripts/inject-built-assets.ts",
     "start": "node server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
