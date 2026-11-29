@@ -10,11 +10,6 @@ import {
   Clock,
   HelpCircle,
   ChevronDown,
-  Wand2,
-  Loader2,
-  AlertCircle,
-  ShieldCheck,
-  RefreshCw,
 } from 'lucide-react';
 import { PromptItem } from '../types/prompt';
 import { copyToClipboard } from '../utils/clipboard';
@@ -44,18 +39,6 @@ export const PromptDetailPage: React.FC<PromptDetailPageProps> = ({
   const [countdown, setCountdown] = useState<number>(7);
   const [shareToast, setShareToast] = useState(false);
   const [openFaqIndices, setOpenFaqIndices] = useState<number[]>([0]);
-
-  interface CreativeVariation {
-    title: string;
-    styleTag: string;
-    preservedConstraints: string;
-    prompt: string;
-  }
-
-  const [variations, setVariations] = useState<CreativeVariation[]>([]);
-  const [isGeneratingVariations, setIsGeneratingVariations] = useState(false);
-  const [variationsError, setVariationsError] = useState<string | null>(null);
-  const [copiedVariationIdx, setCopiedVariationIdx] = useState<number | null>(null);
 
   const promptFaqs = useMemo(() => {
     const modelLabel = prompt.model || 'ChatGPT (GPT-4o) & Google Gemini';
@@ -92,65 +75,12 @@ export const PromptDetailPage: React.FC<PromptDetailPageProps> = ({
     );
   };
 
-  // Reset countdown and variations if switching between prompts
+  // Reset countdown if switching between prompts
   useEffect(() => {
     setCopyStatus('idle');
     setCountdown(7);
     setOpenFaqIndices([0]);
-    setVariations([]);
-    setVariationsError(null);
-    setIsGeneratingVariations(false);
-    setCopiedVariationIdx(null);
   }, [prompt.id]);
-
-  const handleGenerateVariations = async () => {
-    if (isGeneratingVariations) return;
-    setIsGeneratingVariations(true);
-    setVariationsError(null);
-
-    try {
-      const response = await fetch('/api/prompt-variations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          promptText: prompt.prompt,
-          title: prompt.title,
-          category: prompt.category,
-          aspectRatio: prompt.aspectRatio,
-          model: prompt.model,
-        }),
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(data.error || `Request failed (${response.status})`);
-      }
-
-      if (!Array.isArray(data.variations) || data.variations.length === 0) {
-        throw new Error('No variations were returned. Please try again.');
-      }
-
-      setVariations(data.variations);
-    } catch (err) {
-      setVariationsError(
-        err instanceof Error ? err.message : 'Unable to generate creative variations right now.'
-      );
-    } finally {
-      setIsGeneratingVariations(false);
-    }
-  };
-
-  const handleCopyVariation = async (variationPrompt: string, idx: number) => {
-    const success = await copyToClipboard(variationPrompt);
-    if (success) {
-      onCopyPrompt(variationPrompt, prompt.id);
-      setCopiedVariationIdx(idx);
-      setTimeout(() => {
-        setCopiedVariationIdx((current) => (current === idx ? null : current));
-      }, 2500);
-    }
-  };
 
   // 7-second countdown timer
   useEffect(() => {
@@ -539,114 +469,6 @@ export const PromptDetailPage: React.FC<PromptDetailPageProps> = ({
                   <GeminiIcon className="w-4 h-4 shrink-0" />
                   <span>Open in Gemini</span>
                 </a>
-              </div>
-
-              {/* Suggest 3 Creative Variations via Gemini API */}
-              <div className="pt-1 space-y-3">
-                <button
-                  type="button"
-                  onClick={handleGenerateVariations}
-                  disabled={isGeneratingVariations}
-                  className={`w-full flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer shadow-sm border ${
-                    isGeneratingVariations
-                      ? 'bg-indigo-50 text-indigo-700 border-indigo-200 cursor-wait'
-                      : 'bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white border-indigo-600 active:scale-[0.99]'
-                  }`}
-                >
-                  {isGeneratingVariations ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                      <span>Generating 3 Creative Variations...</span>
-                    </>
-                  ) : variations.length > 0 ? (
-                    <>
-                      <RefreshCw className="w-4 h-4 shrink-0" />
-                      <span>Regenerate 3 Creative Variations</span>
-                    </>
-                  ) : (
-                    <>
-                      <Wand2 className="w-4 h-4 shrink-0" />
-                      <span>Suggest 3 Creative Variations</span>
-                    </>
-                  )}
-                </button>
-
-                {variationsError && (
-                  <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs leading-relaxed">
-                    <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                    <span>{variationsError}</span>
-                  </div>
-                )}
-
-                {variations.length > 0 && (
-                  <div className="space-y-3 pt-1 animate-in fade-in duration-300">
-                    <div className="flex items-center justify-between px-1">
-                      <span className="text-xs font-extrabold text-zinc-900 uppercase tracking-wider flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                        <span>3 Creative Variations</span>
-                      </span>
-                      <span className="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
-                        <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                        <span>Core constraints preserved</span>
-                      </span>
-                    </div>
-
-                    {variations.map((variation, idx) => {
-                      const isCopied = copiedVariationIdx === idx;
-                      return (
-                        <div
-                          key={idx}
-                          className="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 space-y-2.5 shadow-2xs"
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white text-xs font-black flex items-center justify-center shrink-0">
-                                {idx + 1}
-                              </span>
-                              <h3 className="text-xs sm:text-sm font-bold text-zinc-950 truncate">
-                                {variation.title}
-                              </h3>
-                            </div>
-                            <span className="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold">
-                              {variation.styleTag}
-                            </span>
-                          </div>
-
-                          <p className="text-[11px] sm:text-xs text-emerald-800 bg-emerald-50/80 border border-emerald-200/70 rounded-lg px-2.5 py-1.5 flex items-start gap-1.5 leading-snug">
-                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                            <span>{variation.preservedConstraints}</span>
-                          </p>
-
-                          <div className="bg-[#0d1326] text-slate-200 rounded-xl p-3 font-mono text-xs leading-relaxed border border-slate-800 max-h-44 overflow-y-auto whitespace-pre-wrap break-words">
-                            {variation.prompt}
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => handleCopyVariation(variation.prompt, idx)}
-                            className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                              isCopied
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-zinc-900 hover:bg-indigo-600 text-white'
-                            }`}
-                          >
-                            {isCopied ? (
-                              <>
-                                <Check className="w-3.5 h-3.5" />
-                                <span>Variation Copied!</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3.5 h-3.5" />
-                                <span>Copy Variation {idx + 1}</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
               </div>
             </div>
 
