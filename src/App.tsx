@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { Header } from './components/Header';
 import { MobileDrawer } from './components/MobileDrawer';
 import { HeroSearch } from './components/HeroSearch';
@@ -388,11 +388,30 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Open prompt via full-screen Interstitial Ad Modal (10s -> 5s -> 2s -> 10s...)
+  const photoClickCountRef = useRef<number>(0);
+
+  // Open prompt via alternating 13s popup+ad flow:
+  // 1st click -> popup + ad, 2nd click -> direct prompt, 3rd click -> popup + ad, 4th -> direct...
   const handleViewPrompt = (prompt: PromptItem) => {
     setIsWelcomePopupOpen(false);
-    setPendingPrompt(prompt);
-    setIsAdModalOpen(true);
+    let nextClick = photoClickCountRef.current + 1;
+    try {
+      const stored = sessionStorage.getItem('piktrio_photo_ad_click_count');
+      const parsed = stored ? parseInt(stored, 10) : photoClickCountRef.current;
+      const baseCount = isNaN(parsed) ? photoClickCountRef.current : parsed;
+      nextClick = baseCount + 1;
+      sessionStorage.setItem('piktrio_photo_ad_click_count', nextClick.toString());
+    } catch {
+      // ignore storage errors
+    }
+    photoClickCountRef.current = nextClick;
+
+    if (nextClick % 2 === 1) {
+      setPendingPrompt(prompt);
+      setIsAdModalOpen(true);
+    } else {
+      navigateToPrompt(prompt);
+    }
   };
 
   // Successfully completed countdown and clicked Skip Ad
@@ -915,9 +934,10 @@ export default function App() {
         onSelectPrompt={handleViewPrompt}
       />
 
-      {/* Full-Screen Interstitial Ad Modal (10s -> 5s -> 2s -> 10s cycle) with Skip button */}
+      {/* Full-Screen Interstitial Ad Modal (13s unified: 3s popup preload + 10s full-screen ad) */}
       <InterstitialAdModal
         isOpen={isAdModalOpen}
+        prompt={pendingPrompt}
         onClose={() => {
           setIsAdModalOpen(false);
           setPendingPrompt(null);
