@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, Clock, CheckCircle2, Sparkles, ArrowRight } from 'lucide-react';
-import { AdBanner } from './AdBanner';
+import { AdBanner, HIDE_ALL_ADS } from './AdBanner';
 import { PromptItem } from '../types/prompt';
 
 interface InterstitialAdModalProps {
@@ -49,7 +49,7 @@ export const InterstitialAdModal: React.FC<InterstitialAdModalProps> = ({
 
   // Single continuous 13-second countdown timer
   useEffect(() => {
-    if (!isOpen || canClose) return;
+    if (HIDE_ALL_ADS || !isOpen || canClose) return;
 
     if (countdown > 0) {
       const timer = window.setTimeout(() => {
@@ -67,7 +67,7 @@ export const InterstitialAdModal: React.FC<InterstitialAdModalProps> = ({
     onClose();
   };
 
-  if (!isOpen) return null;
+  if (HIDE_ALL_ADS || !isOpen) return null;
 
   const isPopupPhase = countdown > FULLSCREEN_AD_SECONDS; // First 3s (13, 12, 11): pre-ad popup & loading phase
   const anyAdLoaded = slotStatuses.some(Boolean);

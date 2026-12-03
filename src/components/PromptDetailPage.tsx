@@ -14,7 +14,7 @@ import {
 import { PromptItem } from '../types/prompt';
 import { copyToClipboard } from '../utils/clipboard';
 import { PromptCard } from './PromptCard';
-import { AdBanner } from './AdBanner';
+import { AdBanner, HIDE_ALL_ADS } from './AdBanner';
 import { ChatGptIcon, GeminiIcon } from './AiIcons';
 import ReactMarkdown from 'react-markdown';
 
@@ -520,7 +520,7 @@ export const PromptDetailPage: React.FC<PromptDetailPageProps> = ({
                           {section}
                         </ReactMarkdown>
 
-                        {idx < arr.length - 1 && (
+                        {!HIDE_ALL_ADS && idx < arr.length - 1 && (
                           <div className="py-2 border-y border-zinc-200 flex flex-col items-center gap-2">
                             <AdBanner format="320x50" label="" className="my-0" />
                             <AdBanner format="300x250" label="Advertisement" className="my-0" />

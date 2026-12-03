@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { X, ChevronUp } from 'lucide-react';
-import { AdBanner } from './AdBanner';
+import { AdBanner, HIDE_ALL_ADS } from './AdBanner';
 
 export const StickyBottomAd: React.FC = () => {
   const [isVisible, setIsVisible] = useState(true);
   const [isMinimized, setIsMinimized] = useState(false);
   const [hasLoadedAd, setHasLoadedAd] = useState(false);
 
-  if (!isVisible) return null;
+  if (HIDE_ALL_ADS || !isVisible) return null;
 
   return (
     <aside

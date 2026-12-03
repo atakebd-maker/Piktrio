@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 export type AdFormat = '320x50' | '300x250';
+export const HIDE_ALL_ADS = true;
 
 interface AdBannerProps {
   className?: string;
@@ -111,6 +112,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     PLACEMENT_CONFIG[format] || PLACEMENT_CONFIG['320x50'];
 
   useEffect(() => {
+    if (HIDE_ALL_ADS) return;
     const wrapper = wrapperRef.current;
     const container = containerRef.current;
     if (!wrapper || !container) return;
@@ -322,6 +324,8 @@ export const AdBanner: React.FC<AdBannerProps> = ({
       statusCbRef.current?.(false);
     };
   }, [placement, width, height, priorityPrimary, delayMs]);
+
+  if (HIDE_ALL_ADS) return null;
 
   const defaultMargin = className.includes('my-') ? '' : hasAd ? 'my-2.5' : 'my-0';
 

@@ -8,7 +8,7 @@ import { PromptCard } from './components/PromptCard';
 import { Pagination } from './components/Pagination';
 import { Footer } from './components/Footer';
 import type { ModalType } from './components/InfoModal';
-import { AdBanner } from './components/AdBanner';
+import { AdBanner, HIDE_ALL_ADS } from './components/AdBanner';
 import { StickyBottomAd } from './components/StickyBottomAd';
 import { InterstitialAdModal } from './components/InterstitialAdModal';
 import { WelcomeSliderModal } from './components/WelcomeSliderModal';
@@ -394,6 +394,10 @@ export default function App() {
   // 1st click -> popup + ad, 2nd click -> direct prompt, 3rd click -> popup + ad, 4th -> direct...
   const handleViewPrompt = (prompt: PromptItem) => {
     setIsWelcomePopupOpen(false);
+    if (HIDE_ALL_ADS) {
+      navigateToPrompt(prompt);
+      return;
+    }
     let nextClick = photoClickCountRef.current + 1;
     try {
       const stored = sessionStorage.getItem('piktrio_photo_ad_click_count');
