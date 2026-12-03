@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 export type AdFormat = '320x50' | '300x250';
-export const HIDE_ALL_ADS = true;
+export const HIDE_ALL_ADS = false;
 
 interface AdBannerProps {
   className?: string;
