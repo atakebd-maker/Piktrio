@@ -36,7 +36,8 @@ interface QueueEntry {
 
 interface PlacementQueue {
   activeCount: number;
-  pending: QueueEntry[];
+  high: QueueEntry[];
+  normal: QueueEntry[];
 }
 
 const placementQueues = new Map<string, PlacementQueue>();
@@ -53,7 +54,7 @@ const hasVisitorId = (): boolean => {
 const getQueue = (placement: string): PlacementQueue => {
   let q = placementQueues.get(placement);
   if (!q) {
-    q = { activeCount: 0, pending: [] };
+    q = { activeCount: 0, high: [], normal: [] };
     placementQueues.set(placement, q);
   }
   return q;
@@ -61,11 +62,11 @@ const getQueue = (placement: string): PlacementQueue => {
 
 const pumpQueue = (placement: string) => {
   const q = getQueue(placement);
-  // Warm up visitor ID with concurrency 1 on first visit, then allow up to 3 concurrent unique-target requests
-  const maxConcurrent = hasVisitorId() ? 3 : 1;
+  // Warm up visitor ID with concurrency 1 on first visit, then allow up to 8 concurrent unique-target requests
+  const maxConcurrent = hasVisitorId() ? 8 : 1;
 
-  while (q.activeCount < maxConcurrent && q.pending.length > 0) {
-    const entry = q.pending.shift()!;
+  while (q.activeCount < maxConcurrent && (q.high.length > 0 || q.normal.length > 0)) {
+    const entry = q.high.length > 0 ? q.high.shift()! : q.normal.shift()!;
     q.activeCount += 1;
 
     let finished = false;
@@ -139,6 +140,9 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     container.appendChild(zone);
 
     let lastVisible = false;
+    let pollTimer: number | null = null;
+    let stopPollTimer: number | null = null;
+
     const syncVisibility = () => {
       if (unmounted) return;
       const visible = isZoneVisible(zone);
@@ -146,6 +150,10 @@ export const AdBanner: React.FC<AdBannerProps> = ({
         lastVisible = visible;
         setHasAd(visible);
         statusCbRef.current?.(visible);
+        if (visible && pollTimer !== null) {
+          window.clearInterval(pollTimer);
+          pollTimer = null;
+        }
       }
     };
 
@@ -158,8 +166,6 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     });
     zone.addEventListener('load', syncVisibility, true);
 
-    let pollTimer: number | null = null;
-    let stopPollTimer: number | null = null;
     let cancelActiveTurn: (() => void) | null = null;
     const injectedScripts: HTMLScriptElement[] = [];
 
@@ -178,14 +184,14 @@ export const AdBanner: React.FC<AdBannerProps> = ({
         let safetyTimer: number | null = null;
 
         // Start polling ONLY when this slot begins executing so queued slots never time out prematurely
-        if (pollTimer === null) {
-          pollTimer = window.setInterval(syncVisibility, 350);
+        if (pollTimer === null && !lastVisible) {
+          pollTimer = window.setInterval(syncVisibility, 400);
           stopPollTimer = window.setTimeout(() => {
             if (pollTimer !== null) {
               window.clearInterval(pollTimer);
               pollTimer = null;
             }
-          }, 15000);
+          }, 45000);
         }
 
         const finishTurn = () => {
@@ -221,7 +227,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
                 injectedScripts.push(node);
                 const onStage2Complete = () => {
                   syncVisibility();
-                  scheduleSettle(zone.childNodes.length > 0 ? 600 : 150);
+                  scheduleSettle(zone.childNodes.length > 0 ? 250 : 100);
                 };
                 node.addEventListener('load', onStage2Complete, { once: true });
                 node.addEventListener('error', finishTurn, { once: true });
@@ -231,7 +237,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
         });
         headObserver.observe(document.head, { childList: true });
 
-        safetyTimer = window.setTimeout(finishTurn, 2500);
+        safetyTimer = window.setTimeout(finishTurn, 4000);
 
         const injectScript = () => {
           if (unmounted || turnClosed || !container.isConnected) {
@@ -242,6 +248,16 @@ export const AdBanner: React.FC<AdBannerProps> = ({
           stage1Script.async = true;
           stage1Script.referrerPolicy = 'origin';
           stage1Script.src = `https://bengalads.com/widget-render.php?placement=${placement}&target=${encodedTarget}&width=${width}&height=${height}&v=20260816_2231`;
+          stage1Script.addEventListener(
+            'load',
+            () => {
+              // Once Stage 1 runs and stores visitor ID, release concurrent slots immediately
+              if (hasVisitorId()) {
+                pumpQueue(placement);
+              }
+            },
+            { once: true }
+          );
           stage1Script.addEventListener('error', finishTurn, { once: true });
           injectedScripts.push(stage1Script);
           document.head.appendChild(stage1Script);
@@ -263,9 +279,9 @@ export const AdBanner: React.FC<AdBannerProps> = ({
       if (unmounted || enqueued) return;
       enqueued = true;
       if (priorityPrimary) {
-        q.pending.unshift(entry);
+        q.high.push(entry);
       } else {
-        q.pending.push(entry);
+        q.normal.push(entry);
       }
       pumpQueue(placement);
     };
@@ -274,7 +290,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     const checkViewportAndEnqueue = () => {
       const rect = wrapper.getBoundingClientRect();
       const vh = window.innerHeight || document.documentElement.clientHeight || 800;
-      return rect.top <= vh + 700 && rect.bottom >= -700;
+      return rect.top <= vh + 350 && rect.bottom >= -350;
     };
 
     if (
@@ -284,7 +300,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     ) {
       enqueueSlot();
     } else {
-      // Load slots once they are within 700px of viewport so visible & prompt-box ads load immediately
+      // Load slots smoothly as the user approaches within 350px of the viewport
       io = new IntersectionObserver(
         (entries) => {
           if (entries.some((e) => e.isIntersecting)) {
@@ -293,7 +309,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
             enqueueSlot();
           }
         },
-        { rootMargin: '700px 0px' }
+        { rootMargin: '350px 0px' }
       );
       io.observe(wrapper);
     }
@@ -309,10 +325,11 @@ export const AdBanner: React.FC<AdBannerProps> = ({
       zoneObserver.disconnect();
       zone.removeEventListener('load', syncVisibility, true);
 
-      const idx = q.pending.indexOf(entry);
-      if (idx !== -1) {
-        q.pending.splice(idx, 1);
-      }
+      const highIdx = q.high.indexOf(entry);
+      if (highIdx !== -1) q.high.splice(highIdx, 1);
+      const normalIdx = q.normal.indexOf(entry);
+      if (normalIdx !== -1) q.normal.splice(normalIdx, 1);
+
       if (cancelActiveTurn) {
         cancelActiveTurn();
       }

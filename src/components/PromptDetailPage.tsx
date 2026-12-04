@@ -350,9 +350,8 @@ export const PromptDetailPage: React.FC<PromptDetailPageProps> = ({
           {/* RIGHT: Prompt Information, Copy, and AI Tools */}
           <div className="lg:col-span-6 flex flex-col space-y-5">
             
-            {/* Ads above prompt box (1x 320x50 + 1x 300x250) */}
-            <div className="w-full flex flex-col items-center justify-center gap-2 my-1">
-              <AdBanner format="320x50" label="" className="my-0" priorityPrimary />
+            {/* Single Ad above prompt box */}
+            <div className="w-full flex flex-col items-center justify-center my-1">
               <AdBanner format="300x250" label="Sponsored Ad" className="my-1" priorityPrimary />
             </div>
 
@@ -390,8 +389,11 @@ export const PromptDetailPage: React.FC<PromptDetailPageProps> = ({
               </div>
             </div>
 
-            {/* Slim 320x50 Ad directly below prompt box */}
-            <AdBanner format="320x50" label="" className="my-1" priorityPrimary />
+            {/* Immediate Ads directly below prompt box */}
+            <div className="w-full flex flex-col items-center justify-center gap-2.5 my-1">
+              <AdBanner format="320x50" label="" className="my-0" priorityPrimary />
+              <AdBanner format="300x250" label="Sponsored Ad" className="my-0" priorityPrimary />
+            </div>
 
             {/* Action Buttons: 7-Second Countdown & Emerald Ready Copy Now */}
             <div className="space-y-3 pt-2">
@@ -442,10 +444,11 @@ export const PromptDetailPage: React.FC<PromptDetailPageProps> = ({
                 </div>
               )}
 
-              {/* Large 300x250 + Small 320x50 placed below copy button (paired with 320x50 below prompt box = 2x 320x50 + 1x 300x250) */}
-              <div className="w-full flex flex-col items-center justify-center gap-2.5 my-3">
-                <AdBanner format="300x250" label="Sponsored Partner" className="my-0" priorityPrimary />
+              {/* Multiple Ads placed below copy button */}
+              <div className="w-full flex flex-col items-center justify-center gap-3 my-3">
+                <AdBanner format="300x250" label="Sponsored Ad" className="my-0" priorityPrimary />
                 <AdBanner format="320x50" label="" className="my-0" priorityPrimary />
+                <AdBanner format="300x250" label="Sponsored Partner" className="my-0" priorityPrimary />
               </div>
 
               {/* Open in ChatGPT and Open in Gemini (Opens tool website directly without prefilling query) */}
@@ -489,9 +492,10 @@ export const PromptDetailPage: React.FC<PromptDetailPageProps> = ({
               </div>
             )}
 
-            {/* Natural Ads before the Tutorial Guide (1x 320x50 + 1x 300x250) */}
-            <div className="w-full flex flex-col items-center justify-center gap-2 pt-2">
-              <AdBanner format="320x50" label="" className="my-0" />
+            {/* Additional Ads before the Tutorial Guide */}
+            <div className="w-full flex flex-col items-center justify-center gap-3 pt-2">
+              <AdBanner format="320x50" label="" className="my-0" priorityPrimary />
+              <AdBanner format="300x250" label="Sponsored Ad" className="my-0" priorityPrimary />
               <AdBanner format="300x250" label="Sponsored Partner" className="my-1" />
             </div>
 

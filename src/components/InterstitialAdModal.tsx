@@ -182,7 +182,7 @@ export const InterstitialAdModal: React.FC<InterstitialAdModalProps> = ({
         aria-hidden={isPopupPhase}
         className={
           isPopupPhase
-            ? 'fixed top-0 left-0 w-[320px] opacity-0 pointer-events-none -z-10 overflow-hidden'
+            ? 'fixed top-0 left-0 right-0 flex flex-wrap justify-center items-start gap-2 opacity-0 pointer-events-none -z-10 overflow-hidden'
             : 'w-full max-w-4xl mx-auto flex-1 flex flex-col items-center justify-center gap-4 px-4 py-5'
         }
       >
