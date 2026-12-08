@@ -389,14 +389,8 @@ export const PromptDetailPage: React.FC<PromptDetailPageProps> = ({
               </div>
             </div>
 
-            {/* Immediate Ads directly below prompt box */}
-            <div className="w-full flex flex-col items-center justify-center gap-2.5 my-1">
-              <AdBanner format="320x50" label="" className="my-0" priorityPrimary />
-              <AdBanner format="300x250" label="Sponsored Ad" className="my-0" priorityPrimary />
-            </div>
-
-            {/* Action Buttons: 7-Second Countdown & Emerald Ready Copy Now */}
-            <div className="space-y-3 pt-2">
+            {/* Action Buttons: 7-Second Countdown & Emerald Ready Copy Now (directly under the prompt box) */}
+            <div className="space-y-3">
               {/* Copy Full Prompt Button */}
               <button
                 onClick={handleCopyButtonClick}
@@ -446,6 +440,8 @@ export const PromptDetailPage: React.FC<PromptDetailPageProps> = ({
 
               {/* Multiple Ads placed below copy button */}
               <div className="w-full flex flex-col items-center justify-center gap-3 my-3">
+                <AdBanner format="320x50" label="" className="my-0" priorityPrimary />
+                <AdBanner format="300x250" label="Sponsored Ad" className="my-0" priorityPrimary />
                 <AdBanner format="300x250" label="Sponsored Ad" className="my-0" priorityPrimary />
                 <AdBanner format="320x50" label="" className="my-0" priorityPrimary />
                 <AdBanner format="300x250" label="Sponsored Partner" className="my-0" priorityPrimary />
