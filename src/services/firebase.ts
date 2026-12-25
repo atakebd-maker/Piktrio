@@ -1,17 +1,27 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { initializeFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import {
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  doc,
+  getDocFromServer,
+} from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 // Initialize Firebase App
 export const app = initializeApp(firebaseConfig);
 
 // CRITICAL: Must pass database ID as per Firebase skill guidelines.
-// experimentalAutoDetectLongPolling uses fast WebChannel by default and falls back cleanly behind proxies/iframes.
+// - experimentalAutoDetectLongPolling: reliable in Android WebView, proxies, and mobile networks.
+// - persistentLocalCache: keeps newly synced Firebase posts available even offline/after app restarts.
 export const db = initializeFirestore(
   app,
   {
     experimentalAutoDetectLongPolling: true,
+    localCache: persistentLocalCache({
+      tabManager: persistentMultipleTabManager(),
+    }),
   },
   firebaseConfig.firestoreDatabaseId
 );

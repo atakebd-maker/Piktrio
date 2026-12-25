@@ -1,0 +1,93 @@
+name: Build Piktrio Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build & Publish Piktrio.apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies & build web app
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Install Capacitor Android & generate project
+        run: |
+          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap add android
+          npx cap sync android
+
+      - name: Configure Unity Ads plugin, permissions & app icon setup
+        run: node scripts/prepare-android-apk.mjs
+
+      - name: Generate Piktrio launcher icons from app favicon
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y imagemagick
+          SRC_ICON="public/assets/aistudio/image_bad50ca2.png"
+          if [ ! -f "$SRC_ICON" ]; then
+            SRC_ICON="public/favicon.png"
+          fi
+          RES_DIR="android/app/src/main/res"
+          for entry in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+            DIR="${entry%%:*}"
+            SIZE="${entry##*:}"
+            mkdir -p "$RES_DIR/$DIR"
+            convert "$SRC_ICON" -resize "${SIZE}x${SIZE}" "$RES_DIR/$DIR/ic_launcher.png"
+            convert "$SRC_ICON" -resize "${SIZE}x${SIZE}" "$RES_DIR/$DIR/ic_launcher_round.png"
+            convert "$SRC_ICON" -resize "${SIZE}x${SIZE}" "$RES_DIR/$DIR/ic_launcher_foreground.png"
+          done
+
+      - name: Build Android APK
+        working-directory: ./android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../Piktrio.apk
+
+      - name: Upload APK as Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Piktrio-APK
+          path: Piktrio.apk
+          retention-days: 90
+
+      - name: Publish Permanent Download Release (Piktrio.apk)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: Piktrio Android App (Latest APK)
+          body: |
+            ## Piktrio – AI Trending Image Prompts (Android APK)
+
+            - **Direct APK Download:** https://github.com/atakebd-maker/Piktrio/releases/latest/download/Piktrio.apk
+            - **Firebase Live Sync:** Connected automatically — new posts appear inside the app without reinstalling.
+            - **Unity Ads:** Live mode configured (`800557383`).
+            - **App Icon:** Piktrio official camera favicon embedded.
+          files: Piktrio.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

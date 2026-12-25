@@ -3,6 +3,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { STORE_PROMPTS, PROMPTPIN_CATEGORIES, COLLECTIONS_LIST, promptMatchesCategory } from '../src/data/initialPrompts';
 import { BLOG_POSTS } from '../src/data/blogs';
+import {
+  buildOrderedCategories,
+  mergeAndDeduplicatePrompts,
+  TRENDING_LIMIT,
+} from '../src/utils/promptCatalog';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -229,9 +234,22 @@ STORE_PROMPTS.forEach((p) => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="origin" />
     <meta name="google-site-verification" content="bLN_T8HDzlDs9LNH6wEMuVvLOZf0JINKEPAEq7_QjpM" />
-    <meta name="bengalads-site-verification" content="c0650568682c03689a1a8e3f29136478da8e01f98a666417" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('piktrio_theme');
+          var isDark = t === 'dark' || (t !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute('content', '#09090b');
+          }
+        } catch (e) {}
+      })();
+    </script>
     
     <title>${escapeXml(p.title)} – Piktrio</title>
     <meta name="description" content="${escapeXml(metaDesc)}" />
@@ -476,4 +494,21 @@ ${JSON.stringify(blogFaqJsonLd, null, 2)}
   fs.writeFileSync(path.join(bDir, 'index.html'), blogHtml, 'utf-8');
 });
 
-console.log(`[Static Pre-render] Successfully generated FAQPage JSON-LD for ${STORE_PROMPTS.length} prompts and ${BLOG_POSTS.length} blog pages!`);
+// 4. Generate deduplicated JSON feed for Android/Capacitor & external sync
+const feedPrompts = mergeAndDeduplicatePrompts(STORE_PROMPTS, []);
+const feedCategories = buildOrderedCategories(feedPrompts, []);
+const promptsFeed = {
+  generatedAt: new Date().toISOString(),
+  source: siteUrl,
+  totalPrompts: feedPrompts.length,
+  trendingLimit: TRENDING_LIMIT,
+  categories: feedCategories,
+  prompts: feedPrompts,
+};
+fs.writeFileSync(
+  path.join(publicDir, 'prompts.json'),
+  JSON.stringify(promptsFeed, null, 2) + '\n',
+  'utf-8'
+);
+
+console.log(`[Static Pre-render] Successfully generated FAQPage JSON-LD for ${STORE_PROMPTS.length} prompts, ${BLOG_POSTS.length} blog pages, and public/prompts.json (${feedPrompts.length} unique prompts, ${feedCategories.length} categories)!`);

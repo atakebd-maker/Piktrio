@@ -1,0 +1,15 @@
+package app.piktrio.prompts
+
+import android.os.Bundle
+import com.getcapacitor.BridgeActivity
+
+/**
+ * Copy the registerPlugin line into your generated Android Studio MainActivity
+ * after running `npx cap add android`.
+ */
+class MainActivity : BridgeActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        registerPlugin(UnityAdsPlugin::class.java)
+        super.onCreate(savedInstanceState)
+    }
+}
