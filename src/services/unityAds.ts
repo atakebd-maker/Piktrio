@@ -4,18 +4,15 @@
  * Configured with Piktrio's live Unity Ads Android credentials:
  * - Game ID: 800557383
  * - Organization Core ID: 18968578355669 (dashboard reference only)
- * - Banner Placement: BP_Banner_Android
- * - Interstitial Placement: BP_Interstitial_Android
- * - Rewarded Placement: BP_Rewarded_Android
+ * - Banner Placement: BP_Banner_Android (inline between gallery rows on Android APK)
+ * - Interstitial Placement: BP_Interstitial_Android (on app open + on Copy Prompt click)
+ * - Rewarded Placement: BP_Rewarded_Android (kept configured, no button below Copy Prompt)
  * - Test Mode: false (LIVE production ads)
  *
- * IMPORTANT:
- * - In normal web browsers, `isNativeAndroidBridgeAvailable()` is false, so
- *   no ad SDK runs, no blank placeholders appear, and the web app stays clean.
- * - Inside the compiled Capacitor Android APK (using `native-android-unity-ads/UnityAdsPlugin.kt`),
- *   all three placements run live with Unity Ads Android SDK.
- * - Make sure Unity Dashboard → Monetization → Settings → Test Mode is OFF
- *   so Unity serves live ads directly.
+ * NOTE:
+ * - On normal web browsers, `isNativeAndroidBridgeAvailable()` is false so zero ads render.
+ * - On Android APK, Unity Ads runs live with ZERO test mode.
+ * - Ensure Unity Dashboard → Monetization → Settings → Test Mode is OFF.
  */
 
 export type UnityAdPlacementKey = 'homeBanner' | 'interstitial' | 'rewarded';
@@ -26,26 +23,20 @@ export interface UnityAdsPlacementConfig {
 }
 
 export interface UnityAdsConfig {
-  /** Master switch for native Android Unity Ads. */
   enabled: boolean;
-  /** Unity Ads Android Game ID. */
   gameId: string;
-  /** Unity Organization Core ID (dashboard reference only). */
   organizationCoreId: string;
-  /** false = LIVE production ads (no test ads). */
   testMode: boolean;
-  /** Live Unity Ads placement IDs. */
   placements: Record<UnityAdPlacementKey, UnityAdsPlacementConfig>;
 }
 
 export interface UnityAdsAdapter {
   initialize(config: UnityAdsConfig): Promise<void>;
-  showBanner(placementId: string, bottomOffsetDp?: number): Promise<void>;
+  showBanner(placementId: string, topDp?: number): Promise<void>;
+  updateBannerPosition(placementId: string, topDp: number, visible: boolean): Promise<void>;
   hideBanner(placementId: string): Promise<void>;
   preloadInterstitial(placementId: string): Promise<void>;
-  preloadRewarded(placementId: string): Promise<void>;
   showInterstitial(placementId: string): Promise<boolean>;
-  showRewarded(placementId: string): Promise<boolean>;
 }
 
 interface NativeUnityAdsPlugin {
@@ -54,7 +45,12 @@ interface NativeUnityAdsPlugin {
     adUnitId: string;
     width?: number;
     height?: number;
-    bottomOffsetDp?: number;
+    topDp?: number;
+  }): Promise<void>;
+  updateBannerPosition?(options: {
+    adUnitId: string;
+    topDp: number;
+    visible: boolean;
   }): Promise<void>;
   hideBanner(): Promise<void>;
   loadAd(options: { adUnitId: string }): Promise<{ placementId: string }>;
@@ -89,18 +85,14 @@ export const UNITY_ADS_CONFIG: UnityAdsConfig = {
     },
     rewarded: {
       id: 'BP_Rewarded_Android',
-      enabled: true,
+      enabled: false,
     },
   },
 };
 
-const INTERSTITIAL_EVERY_N_VIEWS = 3;
-const INTERSTITIAL_COOLDOWN_MS = 45_000;
-const INTERSTITIAL_STORAGE_KEY = 'piktrio_interstitial_views';
-
 let customAdapter: UnityAdsAdapter | null = null;
 let initPromise: Promise<void> | null = null;
-let lastInterstitialShownAt = 0;
+let appOpenAdAttempted = false;
 
 function getNativePlugin(): NativeUnityAdsPlugin | null {
   if (typeof window === 'undefined') return null;
@@ -117,13 +109,10 @@ export function isNativeAndroidBridgeAvailable(): boolean {
 const noopAdapter: UnityAdsAdapter = {
   async initialize() {},
   async showBanner() {},
+  async updateBannerPosition() {},
   async hideBanner() {},
   async preloadInterstitial() {},
-  async preloadRewarded() {},
   async showInterstitial() {
-    return false;
-  },
-  async showRewarded() {
     return false;
   },
 };
@@ -136,22 +125,36 @@ function createCapacitorAdapter(plugin: NativeUnityAdsPlugin): UnityAdsAdapter {
         testMode: config.testMode,
       });
     },
-    async showBanner(placementId, bottomOffsetDp = 58) {
+    async showBanner(placementId, topDp = 0) {
       await plugin.showBanner({
         adUnitId: placementId,
         width: 320,
         height: 50,
-        // Docked cleanly above Piktrio's fixed BottomNavBar (56dp)
-        bottomOffsetDp,
+        topDp,
       });
+    },
+    async updateBannerPosition(placementId, topDp, visible) {
+      if (typeof plugin.updateBannerPosition === 'function') {
+        await plugin.updateBannerPosition({
+          adUnitId: placementId,
+          topDp,
+          visible,
+        });
+      } else if (visible) {
+        await plugin.showBanner({
+          adUnitId: placementId,
+          width: 320,
+          height: 50,
+          topDp,
+        });
+      } else {
+        await plugin.hideBanner();
+      }
     },
     async hideBanner() {
       await plugin.hideBanner();
     },
     async preloadInterstitial(placementId) {
-      await plugin.loadAd({ adUnitId: placementId }).catch(() => {});
-    },
-    async preloadRewarded(placementId) {
       await plugin.loadAd({ adUnitId: placementId }).catch(() => {});
     },
     async showInterstitial(placementId) {
@@ -160,21 +163,15 @@ function createCapacitorAdapter(plugin: NativeUnityAdsPlugin): UnityAdsAdapter {
         plugin.loadAd({ adUnitId: placementId }).catch(() => {});
         return result.state === 'COMPLETED' || result.state === 'SKIPPED';
       } catch {
-        // Attempt loading a fresh ad for next time
-        plugin.loadAd({ adUnitId: placementId }).catch(() => {});
-        return false;
-      }
-    },
-    async showRewarded(placementId) {
-      try {
-        const result = await plugin.showAd({ adUnitId: placementId });
-        plugin.loadAd({ adUnitId: placementId }).catch(() => {});
-        return result.state === 'COMPLETED';
-      } catch {
-        await plugin.loadAd({ adUnitId: placementId });
-        const retry = await plugin.showAd({ adUnitId: placementId });
-        plugin.loadAd({ adUnitId: placementId }).catch(() => {});
-        return retry.state === 'COMPLETED';
+        // Attempt fresh load & show once if not preloaded yet
+        try {
+          await plugin.loadAd({ adUnitId: placementId });
+          const retry = await plugin.showAd({ adUnitId: placementId });
+          plugin.loadAd({ adUnitId: placementId }).catch(() => {});
+          return retry.state === 'COMPLETED' || retry.state === 'SKIPPED';
+        } catch {
+          return false;
+        }
       }
     },
   };
@@ -202,7 +199,11 @@ export function isUnityAdsPlacementActive(key: UnityAdPlacementKey): boolean {
   );
 }
 
-export async function initUnityAds(): Promise<void> {
+/**
+ * Initializes Unity Ads inside the Android APK and displays one live full-screen
+ * interstitial ad when the app opens, then preloads the next one for Copy Prompt.
+ */
+export async function initUnityAdsAndShowAppOpen(): Promise<void> {
   if (!UNITY_ADS_CONFIG.enabled || !UNITY_ADS_CONFIG.gameId.trim()) return;
   const hasBridge = Boolean(customAdapter) || isNativeAndroidBridgeAvailable();
   if (!hasBridge) return;
@@ -211,15 +212,18 @@ export async function initUnityAds(): Promise<void> {
     initPromise = (async () => {
       const adapter = getActiveAdapter();
       await adapter.initialize(UNITY_ADS_CONFIG);
+
       if (UNITY_ADS_CONFIG.placements.interstitial.enabled) {
-        adapter
-          .preloadInterstitial(UNITY_ADS_CONFIG.placements.interstitial.id)
-          .catch(() => {});
-      }
-      if (UNITY_ADS_CONFIG.placements.rewarded.enabled) {
-        adapter
-          .preloadRewarded(UNITY_ADS_CONFIG.placements.rewarded.id)
-          .catch(() => {});
+        await adapter.preloadInterstitial(
+          UNITY_ADS_CONFIG.placements.interstitial.id
+        );
+        if (!appOpenAdAttempted) {
+          appOpenAdAttempted = true;
+          // Show app-open interstitial once on launch, then preload next for Copy Prompt
+          await adapter
+            .showInterstitial(UNITY_ADS_CONFIG.placements.interstitial.id)
+            .catch(() => {});
+        }
       }
     })().catch(() => {
       initPromise = null;
@@ -228,54 +232,37 @@ export async function initUnityAds(): Promise<void> {
   await initPromise;
 }
 
-export async function showHomeBannerAd(bottomOffsetDp = 58): Promise<void> {
+export async function updateInlineBannerPosition(
+  topDp: number,
+  visible: boolean
+): Promise<void> {
   if (!isUnityAdsPlacementActive('homeBanner')) return;
-  await initUnityAds();
-  await getActiveAdapter().showBanner(
+  if (!initPromise) return;
+  await initPromise;
+  await getActiveAdapter().updateBannerPosition(
     UNITY_ADS_CONFIG.placements.homeBanner.id,
-    bottomOffsetDp
+    Math.max(0, Math.round(topDp)),
+    visible
   );
 }
 
-export async function hideHomeBannerAd(): Promise<void> {
+export async function hideInlineBannerAd(): Promise<void> {
   if (!isUnityAdsPlacementActive('homeBanner')) return;
   await getActiveAdapter().hideBanner(UNITY_ADS_CONFIG.placements.homeBanner.id);
 }
 
-export async function showOptionalInterstitialAd(): Promise<boolean> {
+/**
+ * Displays the live full-screen Unity Interstitial Ad when the user taps Copy Prompt
+ * (inside the Android APK only; instant copy is never delayed by a countdown timer).
+ */
+export async function showFullScreenAdOnCopy(): Promise<boolean> {
   if (!isUnityAdsPlacementActive('interstitial')) return false;
-  await initUnityAds();
-  const shown = await getActiveAdapter().showInterstitial(
+  if (!initPromise) {
+    await initUnityAdsAndShowAppOpen();
+  } else {
+    await initPromise;
+  }
+  return getActiveAdapter().showInterstitial(
     UNITY_ADS_CONFIG.placements.interstitial.id
   );
-  if (shown) {
-    lastInterstitialShownAt = Date.now();
-  }
-  return shown;
-}
-
-/**
- * Shows a live interstitial cleanly every Nth prompt detail exit with a cooldown
- * so ads generate real revenue without interrupting copying or spamming users.
- */
-export async function trackAndMaybeShowInterstitial(): Promise<boolean> {
-  if (!isUnityAdsPlacementActive('interstitial')) return false;
-  const now = Date.now();
-  let count = 0;
-  try {
-    count = Number(window.sessionStorage.getItem(INTERSTITIAL_STORAGE_KEY) || '0') + 1;
-    window.sessionStorage.setItem(INTERSTITIAL_STORAGE_KEY, String(count));
-  } catch {
-    count = INTERSTITIAL_EVERY_N_VIEWS;
-  }
-
-  if (count % INTERSTITIAL_EVERY_N_VIEWS !== 0) return false;
-  if (now - lastInterstitialShownAt < INTERSTITIAL_COOLDOWN_MS) return false;
-  return showOptionalInterstitialAd();
-}
-
-export async function showOptionalRewardedAd(): Promise<boolean> {
-  if (!isUnityAdsPlacementActive('rewarded')) return false;
-  await initUnityAds();
-  return getActiveAdapter().showRewarded(UNITY_ADS_CONFIG.placements.rewarded.id);
 }

@@ -14,12 +14,7 @@ import { CategoryScroller } from './components/CategoryScroller';
 import { PromptImageGrid } from './components/PromptImageGrid';
 import { PromptDetailsScreen } from './components/PromptDetailsScreen';
 import { BottomNavBar, AppTab } from './components/BottomNavBar';
-import { UnityBannerPlacement } from './components/UnityBannerPlacement';
-import {
-  initUnityAds,
-  isUnityAdsPlacementActive,
-  trackAndMaybeShowInterstitial,
-} from './services/unityAds';
+import { initUnityAdsAndShowAppOpen } from './services/unityAds';
 
 export default function App() {
   const { isDark, toggleTheme } = useTheme();
@@ -137,9 +132,9 @@ export default function App() {
     };
   }, []);
 
-  // Initialize native Unity Ads bridge on mount (no-op in normal web browsers)
+  // Initialize live Unity Ads bridge & show app-open interstitial once (Android APK only)
   useEffect(() => {
-    initUnityAds().catch(() => {});
+    initUnityAdsAndShowAppOpen().catch(() => {});
   }, []);
 
   // Build ordered categories: All -> Trending -> all existing website categories (+ future ones)
@@ -177,7 +172,6 @@ export default function App() {
   }, []);
 
   const handleBackFromDetails = useCallback(() => {
-    trackAndMaybeShowInterstitial().catch(() => {});
     if (window.history.state && window.history.state.promptId) {
       window.history.back();
       return;
@@ -244,8 +238,6 @@ export default function App() {
     [isFavorite, toggleFavorite, showToast]
   );
 
-  const bannerActive = isUnityAdsPlacementActive('homeBanner');
-
   return (
     <div className="min-h-screen bg-[#fafafa] dark:bg-[#090b10] text-slate-900 dark:text-slate-100 transition-colors duration-200">
       {selectedPrompt ? (
@@ -255,14 +247,9 @@ export default function App() {
           onToggleFavorite={handleToggleFavorite}
           onBack={handleBackFromDetails}
           onCopied={() => showToast('Copied Successfully!')}
-          onRewardedComplete={() => showToast('Thank you for supporting Piktrio!')}
         />
       ) : (
-        <div
-          className={`min-h-screen flex flex-col ${
-            bannerActive ? 'pb-36' : 'pb-20'
-          }`}
-        >
+        <div className="min-h-screen flex flex-col pb-20">
           <AppHeader
             isDark={isDark}
             onToggleTheme={toggleTheme}
@@ -353,18 +340,13 @@ export default function App() {
         </div>
       )}
 
-      {/* Persistent Live Unity Banner (Android APK only; renders nothing on web browsers) */}
-      <UnityBannerPlacement placement="homeBanner" docked bottomOffsetDp={58} />
-
       <BottomNavBar activeTab={activeTab} onChangeTab={handleChangeTab} />
 
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className={`fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs sm:text-sm font-semibold shadow-lg flex items-center gap-2 whitespace-nowrap pointer-events-none ${
-            bannerActive ? 'bottom-32' : 'bottom-20'
-          }`}
+          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs sm:text-sm font-semibold shadow-lg flex items-center gap-2 whitespace-nowrap pointer-events-none"
         >
           <CheckCircle2 className="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" />
           <span>{toastMessage}</span>

@@ -24,13 +24,11 @@ import com.unity3d.services.banners.UnityBannerSize;
 
 /**
  * Pure Java Capacitor Android plugin bridging LIVE Unity Ads SDK (Piktrio).
- * Pure Java compiles cleanly out-of-the-box in Capacitor's default Android template.
  *
  * Configured credentials:
  * - Game ID: 800557383
- * - Banner Placement: BP_Banner_Android
- * - Interstitial Placement: BP_Interstitial_Android
- * - Rewarded Placement: BP_Rewarded_Android
+ * - Banner Placement: BP_Banner_Android (inline mid-feed positioned)
+ * - Interstitial Placement: BP_Interstitial_Android (on app open + on Copy Prompt)
  * - testMode: false (LIVE production ads)
  */
 @CapacitorPlugin(name = "UnityAdsPlugin")
@@ -39,10 +37,11 @@ public class UnityAdsPlugin extends Plugin {
     private static final String DEFAULT_GAME_ID = "800557383";
     private static final String DEFAULT_BANNER_ID = "BP_Banner_Android";
     private static final String DEFAULT_INTERSTITIAL_ID = "BP_Interstitial_Android";
-    private static final String DEFAULT_REWARDED_ID = "BP_Rewarded_Android";
 
     private BannerView bannerView = null;
     private String activeBannerId = null;
+    private int pendingTopPx = 0;
+    private boolean pendingVisible = false;
 
     @PluginMethod
     public void initialize(final PluginCall call) {
@@ -50,7 +49,6 @@ public class UnityAdsPlugin extends Plugin {
         final boolean testMode = Boolean.TRUE.equals(call.getBoolean("testMode", false));
 
         if (UnityAds.isInitialized()) {
-            preloadDefaultPlacements();
             call.resolve();
             return;
         }
@@ -62,7 +60,6 @@ public class UnityAdsPlugin extends Plugin {
             new IUnityAdsInitializationListener() {
                 @Override
                 public void onInitializationComplete() {
-                    preloadDefaultPlacements();
                     call.resolve();
                 }
 
@@ -77,23 +74,69 @@ public class UnityAdsPlugin extends Plugin {
         ));
     }
 
-    private void preloadDefaultPlacements() {
-        preloadSingleAd(DEFAULT_INTERSTITIAL_ID);
-        preloadSingleAd(DEFAULT_REWARDED_ID);
+    private int dpToPx(int dp) {
+        return (int) TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP,
+            dp,
+            getContext().getResources().getDisplayMetrics()
+        );
     }
 
-    private void preloadSingleAd(final String placementId) {
-        UnityAds.load(placementId, new UnityAdsLoadOptions(), new IUnityAdsLoadListener() {
+    private void ensureBannerCreated(final String adUnitId, final int width, final int height) {
+        if (bannerView != null && adUnitId.equals(activeBannerId)) {
+            return;
+        }
+
+        destroyBannerInternal();
+
+        final BannerView view = new BannerView(
+            getActivity(),
+            adUnitId,
+            new UnityBannerSize(width, height)
+        );
+
+        view.setListener(new BannerView.IListener() {
             @Override
-            public void onUnityAdsAdLoaded(String id) {}
+            public void onBannerLoaded(BannerView bannerAdView) {
+                getActivity().runOnUiThread(() -> {
+                    ViewGroup root = (ViewGroup) getBridge().getWebView().getParent();
+                    if (root != null && bannerAdView.getParent() == null) {
+                        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                        );
+                        params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                        params.topMargin = pendingTopPx;
+                        bannerAdView.setVisibility(pendingVisible ? View.VISIBLE : View.INVISIBLE);
+                        root.addView(bannerAdView, params);
+                    } else if (bannerAdView.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+                        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) bannerAdView.getLayoutParams();
+                        params.topMargin = pendingTopPx;
+                        bannerAdView.setLayoutParams(params);
+                        bannerAdView.setVisibility(pendingVisible ? View.VISIBLE : View.INVISIBLE);
+                    }
+                });
+            }
 
             @Override
-            public void onUnityAdsFailedToLoad(
-                String id,
-                UnityAds.UnityAdsLoadError error,
-                String message
+            public void onBannerShown(BannerView bannerAdView) {}
+
+            @Override
+            public void onBannerClick(BannerView bannerAdView) {}
+
+            @Override
+            public void onBannerLeftApplication(BannerView bannerAdView) {}
+
+            @Override
+            public void onBannerFailedToLoad(
+                BannerView bannerAdView,
+                BannerErrorInfo errorInfo
             ) {}
         });
+
+        bannerView = view;
+        activeBannerId = adUnitId;
+        view.load();
     }
 
     @PluginMethod
@@ -101,63 +144,14 @@ public class UnityAdsPlugin extends Plugin {
         final String adUnitId = call.getString("adUnitId", DEFAULT_BANNER_ID);
         final int width = call.getInt("width", 320);
         final int height = call.getInt("height", 50);
-        final int bottomOffsetDp = call.getInt("bottomOffsetDp", 58);
+        final int topDp = call.getInt("topDp", 0);
 
         getActivity().runOnUiThread(() -> {
             try {
-                if (bannerView != null && adUnitId.equals(activeBannerId)) {
-                    bannerView.setVisibility(View.VISIBLE);
-                    call.resolve();
-                    return;
-                }
-
-                destroyBannerInternal();
-
-                final BannerView view = new BannerView(
-                    getActivity(),
-                    adUnitId,
-                    new UnityBannerSize(width, height)
-                );
-
-                view.setListener(new BannerView.IListener() {
-                    @Override
-                    public void onBannerLoaded(BannerView bannerAdView) {
-                        ViewGroup root = (ViewGroup) getBridge().getWebView().getParent();
-                        if (root != null && bannerAdView.getParent() == null) {
-                            int bottomMarginPx = (int) TypedValue.applyDimension(
-                                TypedValue.COMPLEX_UNIT_DIP,
-                                bottomOffsetDp,
-                                getContext().getResources().getDisplayMetrics()
-                            );
-                            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                                ViewGroup.LayoutParams.WRAP_CONTENT,
-                                ViewGroup.LayoutParams.WRAP_CONTENT
-                            );
-                            params.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-                            params.bottomMargin = bottomMarginPx;
-                            root.addView(bannerAdView, params);
-                        }
-                    }
-
-                    @Override
-                    public void onBannerShown(BannerView bannerAdView) {}
-
-                    @Override
-                    public void onBannerClick(BannerView bannerAdView) {}
-
-                    @Override
-                    public void onBannerLeftApplication(BannerView bannerAdView) {}
-
-                    @Override
-                    public void onBannerFailedToLoad(
-                        BannerView bannerAdView,
-                        BannerErrorInfo errorInfo
-                    ) {}
-                });
-
-                bannerView = view;
-                activeBannerId = adUnitId;
-                view.load();
+                pendingTopPx = dpToPx(topDp);
+                pendingVisible = true;
+                ensureBannerCreated(adUnitId, width, height);
+                applyBannerLayout();
                 call.resolve();
             } catch (Exception e) {
                 call.reject("Failed to show banner: " + e.getMessage());
@@ -166,16 +160,51 @@ public class UnityAdsPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void updateBannerPosition(final PluginCall call) {
+        final String adUnitId = call.getString("adUnitId", DEFAULT_BANNER_ID);
+        final int topDp = call.getInt("topDp", 0);
+        final boolean visible = Boolean.TRUE.equals(call.getBoolean("visible", false));
+
+        getActivity().runOnUiThread(() -> {
+            try {
+                pendingTopPx = dpToPx(topDp);
+                pendingVisible = visible;
+                if (visible && (bannerView == null || !adUnitId.equals(activeBannerId))) {
+                    ensureBannerCreated(adUnitId, 320, 50);
+                }
+                applyBannerLayout();
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("Failed to update banner: " + e.getMessage());
+            }
+        });
+    }
+
+    private void applyBannerLayout() {
+        if (bannerView == null) return;
+        if (bannerView.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) bannerView.getLayoutParams();
+            params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            params.topMargin = pendingTopPx;
+            bannerView.setLayoutParams(params);
+        }
+        bannerView.setVisibility(pendingVisible ? View.VISIBLE : View.INVISIBLE);
+    }
+
+    @PluginMethod
     public void hideBanner(final PluginCall call) {
         getActivity().runOnUiThread(() -> {
-            destroyBannerInternal();
+            pendingVisible = false;
+            if (bannerView != null) {
+                bannerView.setVisibility(View.INVISIBLE);
+            }
             call.resolve();
         });
     }
 
     @PluginMethod
     public void loadAd(final PluginCall call) {
-        final String adUnitId = call.getString("adUnitId");
+        final String adUnitId = call.getString("adUnitId", DEFAULT_INTERSTITIAL_ID);
         if (adUnitId == null || adUnitId.trim().isEmpty()) {
             call.reject("Missing adUnitId");
             return;
@@ -202,7 +231,7 @@ public class UnityAdsPlugin extends Plugin {
 
     @PluginMethod
     public void showAd(final PluginCall call) {
-        final String adUnitId = call.getString("adUnitId");
+        final String adUnitId = call.getString("adUnitId", DEFAULT_INTERSTITIAL_ID);
         if (adUnitId == null || adUnitId.trim().isEmpty()) {
             call.reject("Missing adUnitId");
             return;
@@ -224,7 +253,6 @@ public class UnityAdsPlugin extends Plugin {
                     String placementId,
                     UnityAds.UnityAdsShowCompletionState state
                 ) {
-                    preloadSingleAd(placementId);
                     JSObject ret = new JSObject();
                     ret.put("placementId", placementId);
                     ret.put("state", state.name());
@@ -237,7 +265,6 @@ public class UnityAdsPlugin extends Plugin {
                     UnityAds.UnityAdsShowError error,
                     String message
                 ) {
-                    preloadSingleAd(placementId);
                     call.reject("Failed to show " + placementId + ": " + error + " - " + message);
                 }
             }

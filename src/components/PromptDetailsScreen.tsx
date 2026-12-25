@@ -1,11 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Heart, Copy, Check, ImageOff, PlayCircle } from 'lucide-react';
+import { ArrowLeft, Heart, Copy, Check, ImageOff } from 'lucide-react';
 import { PromptItem } from '../types/prompt';
 import { copyToClipboard } from '../utils/clipboard';
-import {
-  isUnityAdsPlacementActive,
-  showOptionalRewardedAd,
-} from '../services/unityAds';
+import { showFullScreenAdOnCopy } from '../services/unityAds';
 
 interface PromptDetailsScreenProps {
   prompt: PromptItem;
@@ -13,7 +10,6 @@ interface PromptDetailsScreenProps {
   onToggleFavorite: (promptId: string) => void;
   onBack: () => void;
   onCopied?: () => void;
-  onRewardedComplete?: () => void;
 }
 
 export const PromptDetailsScreen: React.FC<PromptDetailsScreenProps> = ({
@@ -22,13 +18,9 @@ export const PromptDetailsScreen: React.FC<PromptDetailsScreenProps> = ({
   onToggleFavorite,
   onBack,
   onCopied,
-  onRewardedComplete,
 }) => {
   const [copied, setCopied] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
-  const [loadingRewarded, setLoadingRewarded] = useState(false);
-  const bannerActive = isUnityAdsPlacementActive('homeBanner');
-  const rewardedActive = isUnityAdsPlacementActive('rewarded');
 
   useEffect(() => {
     setCopied(false);
@@ -42,33 +34,16 @@ export const PromptDetailsScreen: React.FC<PromptDetailsScreenProps> = ({
       setCopied(true);
       onCopied?.();
       window.setTimeout(() => setCopied(false), 2400);
-    }
-  };
-
-  const handleWatchRewarded = async () => {
-    if (loadingRewarded) return;
-    setLoadingRewarded(true);
-    try {
-      const completed = await showOptionalRewardedAd();
-      if (completed) {
-        onRewardedComplete?.();
-      }
-    } catch {
-      // Fail silently without interrupting the user
-    } finally {
-      setLoadingRewarded(false);
+      // Show full-screen Unity Interstitial Ad inside Android APK (no delay/countdown on copy)
+      showFullScreenAdOnCopy().catch(() => {});
     }
   };
 
   return (
-    <div
-      className={`min-h-screen bg-[#fafafa] dark:bg-[#090b10] text-slate-900 dark:text-slate-100 transition-colors duration-200 ${
-        bannerActive ? 'pb-36' : 'pb-24'
-      }`}
-    >
-      {/* 1. Back button at the top */}
-      <div className="sticky top-0 z-30 h-14 bg-white/90 dark:bg-[#0f131b]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
-        <div className="max-w-3xl mx-auto h-full px-4 sm:px-6 flex items-center">
+    <div className="min-h-screen bg-[#fafafa] dark:bg-[#090b10] text-slate-900 dark:text-slate-100 pb-24 transition-colors duration-200">
+      {/* 1. Back button at the top (comfortably below Android status bar) */}
+      <div className="sticky top-0 z-30 pt-safe-top pb-2 bg-white/95 dark:bg-[#0f131b]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
+        <div className="max-w-3xl mx-auto min-h-[48px] px-4 sm:px-6 flex items-center">
           <button
             type="button"
             onClick={onBack}
@@ -152,7 +127,7 @@ export const PromptDetailsScreen: React.FC<PromptDetailsScreenProps> = ({
           </div>
         </section>
 
-        {/* 6. Prominent "Copy Prompt" button below the prompt box (instant, zero countdown) */}
+        {/* 6. Prominent "Copy Prompt" button below the prompt box (triggers full-screen Unity ad on Android APK) */}
         <button
           type="button"
           onClick={handleCopy}
@@ -174,23 +149,6 @@ export const PromptDetailsScreen: React.FC<PromptDetailsScreenProps> = ({
             </>
           )}
         </button>
-
-        {/* Optional Rewarded Ad button (Android APK only, never blocks or delays Copy Prompt) */}
-        {rewardedActive && (
-          <button
-            type="button"
-            onClick={handleWatchRewarded}
-            disabled={loadingRewarded}
-            className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#12161f] hover:bg-slate-50 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
-          >
-            <PlayCircle className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" />
-            <span>
-              {loadingRewarded
-                ? 'Loading Ad...'
-                : 'Watch a Short Ad to Support Piktrio'}
-            </span>
-          </button>
-        )}
       </main>
     </div>
   );

@@ -1,6 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ImageOff } from 'lucide-react';
 import { PromptItem } from '../types/prompt';
+import {
+  isUnityAdsPlacementActive,
+  updateInlineBannerPosition,
+  hideInlineBannerAd,
+} from '../services/unityAds';
+
+const INLINE_BANNER_INTERVAL = 6; // After every 3 rows (2 cards per row on mobile)
 
 interface PromptImageTileProps {
   prompt: PromptItem;
@@ -66,15 +73,125 @@ export const PromptImageGrid: React.FC<PromptImageGridProps> = ({
   prompts,
   onOpenPrompt,
 }) => {
+  const bannerActive = isUnityAdsPlacementActive('homeBanner');
+  const gridRef = useRef<HTMLDivElement | null>(null);
+
+  // Sync the single native Unity Ads BannerView cleanly over the most visible inline slot
+  useEffect(() => {
+    if (!bannerActive) return;
+
+    let rafId = 0;
+    let lastKey = '';
+
+    const syncBannerSlot = () => {
+      rafId = 0;
+      const container = gridRef.current;
+      if (!container) return;
+
+      const slots = container.querySelectorAll<HTMLElement>(
+        '[data-unity-inline-banner="true"]'
+      );
+      if (slots.length === 0) {
+        if (lastKey !== 'hidden') {
+          lastKey = 'hidden';
+          updateInlineBannerPosition(0, false).catch(() => {});
+        }
+        return;
+      }
+
+      const headerEl = document.querySelector('header');
+      const headerBottom = headerEl ? headerEl.getBoundingClientRect().bottom : 84;
+      const navTop = window.innerHeight - 62;
+
+      let bestTop: number | null = null;
+      let bestDistance = Infinity;
+      const targetCenter = headerBottom + (navTop - headerBottom) * 0.5;
+
+      slots.forEach((slot) => {
+        const inner =
+          slot.querySelector<HTMLElement>('[data-unity-banner-target="true"]') || slot;
+        const rect = inner.getBoundingClientRect();
+        // Only show banner when it fits cleanly inside the viewport between header & bottom nav
+        if (rect.top >= headerBottom + 6 && rect.bottom <= navTop - 6) {
+          const dist = Math.abs(rect.top + rect.height / 2 - targetCenter);
+          if (dist < bestDistance) {
+            bestDistance = dist;
+            bestTop = rect.top;
+          }
+        }
+      });
+
+      if (bestTop !== null) {
+        const rounded = Math.round(bestTop);
+        const key = `v:${rounded}`;
+        if (key !== lastKey) {
+          lastKey = key;
+          updateInlineBannerPosition(rounded, true).catch(() => {});
+        }
+      } else if (lastKey !== 'hidden') {
+        lastKey = 'hidden';
+        updateInlineBannerPosition(0, false).catch(() => {});
+      }
+    };
+
+    const scheduleSync = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(syncBannerSlot);
+      }
+    };
+
+    scheduleSync();
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleSync);
+      window.removeEventListener('resize', scheduleSync);
+      hideInlineBannerAd().catch(() => {});
+    };
+  }, [bannerActive, prompts.length]);
+
+  const items: React.ReactNode[] = [];
+  prompts.forEach((prompt, index) => {
+    items.push(
+      <PromptImageTile
+        key={prompt.id}
+        prompt={prompt}
+        onOpenPrompt={onOpenPrompt}
+      />
+    );
+
+    const isBannerBoundary =
+      bannerActive &&
+      (index + 1) % INLINE_BANNER_INTERVAL === 0 &&
+      index + 1 < prompts.length;
+
+    if (isBannerBoundary) {
+      items.push(
+        <div
+          key={`inline-banner-${index}`}
+          data-unity-inline-banner="true"
+          className="col-span-full my-1 rounded-2xl bg-white dark:bg-[#12161f] border border-slate-200/70 dark:border-slate-800/80 shadow-sm dark:shadow-black/30 px-3 py-2 flex flex-col items-center justify-center"
+        >
+          <span className="self-start text-[10px] font-medium tracking-wide text-slate-400 dark:text-slate-500 mb-1.5">
+            Sponsored
+          </span>
+          <div
+            data-unity-banner-target="true"
+            className="w-[320px] max-w-full h-[50px] flex items-center justify-center"
+          />
+        </div>
+      );
+    }
+  });
+
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 items-start">
-      {prompts.map((prompt) => (
-        <PromptImageTile
-          key={prompt.id}
-          prompt={prompt}
-          onOpenPrompt={onOpenPrompt}
-        />
-      ))}
+    <div
+      ref={gridRef}
+      className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 items-start"
+    >
+      {items}
     </div>
   );
 };

@@ -18,30 +18,39 @@ const pluginDest = path.join(javaPkgDir, 'UnityAdsPlugin.java');
 fs.copyFileSync(pluginSrc, pluginDest);
 console.log('[prepare-android-apk] Copied UnityAdsPlugin.java');
 
-// 2. Register UnityAdsPlugin inside MainActivity.java
+// 2. Write clean MainActivity.java with UnityAdsPlugin + Android 15 edge-to-edge safe-area insets
 const mainActivityPath = path.join(javaPkgDir, 'MainActivity.java');
-if (fs.existsSync(mainActivityPath)) {
-  let content = fs.readFileSync(mainActivityPath, 'utf-8');
-  if (!content.includes('registerPlugin(UnityAdsPlugin.class)')) {
-    if (content.includes('onCreate(')) {
-      content = content.replace(
-        'super.onCreate(savedInstanceState);',
-        'registerPlugin(UnityAdsPlugin.class);\n        super.onCreate(savedInstanceState);'
-      );
-    } else {
-      content = content.replace(
-        /public class MainActivity extends BridgeActivity\s*\{/,
-        `import android.os.Bundle;\n\npublic class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(UnityAdsPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n`
-      );
-      // Avoid duplicate import location by placing import before class declaration safely
-      content = content
-        .replace('package app.piktrio.prompts;\n', 'package app.piktrio.prompts;\n\nimport android.os.Bundle;\n')
-        .replace('\nimport android.os.Bundle;\n\npublic class MainActivity', '\npublic class MainActivity');
+const mainActivityJava = `package app.piktrio.prompts;
+
+import android.os.Bundle;
+import android.view.View;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(UnityAdsPlugin.class);
+        super.onCreate(savedInstanceState);
+
+        // Keep WebView cleanly below the Android status bar/notch and above system nav bar
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        View contentView = findViewById(android.R.id.content);
+        if (contentView != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(contentView, (view, windowInsets) -> {
+                Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
+        }
     }
-    fs.writeFileSync(mainActivityPath, content, 'utf-8');
-    console.log('[prepare-android-apk] Registered UnityAdsPlugin in MainActivity.java');
-  }
 }
+`;
+fs.writeFileSync(mainActivityPath, mainActivityJava, 'utf-8');
+console.log('[prepare-android-apk] Updated MainActivity.java with UnityAdsPlugin and system-bar safe insets');
 
 // 3. Add Unity Ads SDK dependency to android/app/build.gradle
 const buildGradlePath = path.join(appDir, 'build.gradle');
